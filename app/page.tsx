@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function WelcomePage() {
   return (
-    <main className="mx-auto max-w-5xl px-5 py-6">
+    <main className="mx-auto max-w-6xl px-5 py-6">
       <Image
         src="/wordmark.svg"
         alt="Sidequest"

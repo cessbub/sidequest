@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "@/app/actions/auth";
+import { ActionMessage } from "@/components/action-message";
 
 export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
   const isSignUp = mode === "sign-up";
@@ -66,18 +66,7 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
         </label>
       )}
 
-      <div role="alert">
-        {result && (
-          <p className="border-l-4 border-guava pl-3 font-semibold">
-            {result.message}{" "}
-            {result.link && (
-              <Link href={result.link.href} className="underline">
-                {result.link.label}
-              </Link>
-            )}
-          </p>
-        )}
-      </div>
+      <ActionMessage result={result} />
 
       <button type="submit" disabled={isPending} className="button">
         {isSignUp ? "Sign up" : "Sign in"}

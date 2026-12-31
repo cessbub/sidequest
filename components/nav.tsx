@@ -6,7 +6,7 @@ const links = [{ href: "/today", label: "Today" }];
 
 export function Nav({ current }: { current?: string }) {
   return (
-    <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-6">
+    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-6">
       <Link href="/today" className="inline-block">
         <Image src="/wordmark.svg" alt="Sidequest" width={156} height={50} loading="eager" />
       </Link>

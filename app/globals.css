@@ -91,4 +91,43 @@
     background: white;
     padding: 0.5rem 0.75rem;
   }
+
+  /* A radio button that looks like a button. */
+  .time-choice {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    border: 2px solid var(--color-forest);
+    border-radius: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .time-choice:hover {
+    text-decoration: underline;
+  }
+
+  .time-choice:has(:checked) {
+    background: var(--color-forest);
+    color: var(--color-paper);
+  }
+
+  .time-choice:has(:focus-visible) {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+
+  .card-back {
+    display: block;
+    width: 100%;
+    max-width: 20rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+  }
+
+  .card-back:hover {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+  }
 }
