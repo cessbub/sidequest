@@ -13,3 +13,10 @@ export async function requireUser() {
 
   return { supabase, userId: data.claims.sub };
 }
+
+// For the welcome page, which sends signed-in people to Today.
+export async function isSignedIn() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  return !error && Boolean(data?.claims);
+}
