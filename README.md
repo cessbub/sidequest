@@ -5,7 +5,6 @@ Life is happening outside your to-do list.
 Sidequest deals you five small adventures based on what you want more of in your life. Save the ones that make you curious, do one, and get a passport stamp.
 
 * **Live app:** https://sidequest-2027.netlify.app
-* **Demo video:** sent with the submission
 * **Built with:** TypeScript, Next.js, Supabase, Gemini and Netlify
 
 ## Why I made this
