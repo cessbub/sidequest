@@ -14,11 +14,6 @@ export default function SignUpPage() {
       <h1 className="mt-12 text-4xl">Sign up</h1>
       <AuthForm mode="sign-up" />
       <p className="mt-6">
-        Your answers go to Google&apos;s Gemini to write your cards, and
-        Sidequest doesn&apos;t keep them. Your memories don&apos;t go to Gemini.
-        Cess runs Sidequest and can read them.
-      </p>
-      <p className="mt-4">
         Already have an account?{" "}
         <Link href="/sign-in" className="text-link">
           Sign in
