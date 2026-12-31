@@ -19,9 +19,9 @@ type OpenCard = {
   canSwap: boolean;
 };
 
-// A face-down card only has an id, so nobody can peek at its text in the page
-// source.
-export type DeckCard = { id: string; state: "face_down" } | OpenCard;
+// A face-down card has no text, so nobody can peek at it in the page source.
+export type DeckCard =
+  { id: string; state: "face_down"; type: CardType } | OpenCard;
 
 const FAN = [
   "lg:-rotate-6 lg:translate-y-4",
@@ -35,6 +35,8 @@ export function Deck({ cards }: { cards: DeckCard[] }) {
   const openCards = cards.filter((card) => card.state !== "face_down");
   const [openId, setOpenId] = useState(openCards[0]?.id);
   const open = openCards.find((card) => card.id === openId);
+  // A new deck is dealt onto the table, one card after another.
+  const [isNewDeck] = useState(openCards.length === 0);
 
   // After someone opens or swaps a card, move to its quest. The flip gets a
   // moment to play before the page scrolls.
@@ -58,7 +60,8 @@ export function Deck({ cards }: { cards: DeckCard[] }) {
         {cards.map((card, index) => (
           <li
             key={card.id}
-            className={`w-[calc((100%-1.5rem)/3)] lg:w-36 ${FAN[index] ?? ""}`}
+            className={`w-[calc((100%-1.5rem)/3)] lg:w-36 ${FAN[index] ?? ""} ${isNewDeck ? "deal-in" : ""}`}
+            style={{ animationDelay: `${index * 90}ms` }}
           >
             <HandCard
               card={card}
@@ -138,17 +141,16 @@ function HandCard({
             height={480}
             loading="eager"
           />
-          {!isFaceDown && (
-            <Image
-              src={`/cards/${card.type}.png`}
-              alt=""
-              width={474}
-              height={700}
-              sizes="10rem"
-              loading="eager"
-              className="hand-card-front"
-            />
-          )}
+          {/* Always here, so the picture is ready when the card turns. */}
+          <Image
+            src={`/cards/${card.type}.png`}
+            alt=""
+            width={474}
+            height={700}
+            sizes="10rem"
+            loading="eager"
+            className="hand-card-front"
+          />
         </span>
       </button>
       {!isFaceDown && (

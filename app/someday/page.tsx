@@ -25,18 +25,25 @@ export default async function SomedayPage() {
   return (
     <>
       <Nav current="/someday" />
-      <main className="mx-auto max-w-6xl px-5 py-10">
-        <h1 className="text-4xl sm:text-5xl">Someday list</h1>
+      <main className="mx-auto max-w-6xl px-5 py-6 sm:py-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <h1 className="text-4xl sm:text-5xl">Someday list</h1>
+          {quests && quests.length > 0 && (
+            <Link href="/today" className="text-link">
+              Deal my cards
+            </Link>
+          )}
+        </div>
         {error && (
           <p className="mt-6">That didn&apos;t work. Please try again.</p>
         )}
         {quests?.length === 0 && (
-          <p className="mt-6">
-            Nothing here yet. Save any card that makes you curious.{" "}
-            <Link href="/today" className="text-link">
-              Today
+          <div className="arrive mt-6 space-y-6">
+            <p>Nothing here yet. Save any card that makes you curious.</p>
+            <Link href="/today" className="button">
+              Deal my cards
             </Link>
-          </p>
+          </div>
         )}
         <ul className="mt-8 max-w-4xl space-y-6">
           {quests?.map(({ id, type, ...card }) => (

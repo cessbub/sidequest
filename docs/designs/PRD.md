@@ -32,7 +32,8 @@ An unfinished quest never has a visible cost. Sidequest does not show an overdue
 | Quest | One thing to do |
 | Card | How a quest looks in the app |
 | Deck | Five cards dealt together, one of each type |
-| Prepared card | A card with fixed text that Cess approved, used for swaps and when Gemini fails |
+| Prepared card | A card with fixed text that Cess approved, used when Gemini fails, and for a swap when Gemini wrote no spare |
+| Spare | A second card Gemini writes for the same answer. A swap gives it |
 | Someday list | Quests a person has saved and not done |
 | Memory | An optional note about a finished quest |
 | Stamp | The passport stamp a finished quest earns |
@@ -81,7 +82,7 @@ These are the requirements.
 ### S3. Choose
 
 * **Given** a face-down card, **when** they select it, **then** it turns over and stays that way after a refresh.
-* **Given** a revealed card, **when** they swap it, **then** a prepared card of the same type that fits their time replaces it. Each card can be swapped once. If no prepared card fits, there is no swap.
+* **Given** a revealed card, **when** they swap it, **then** another card of the same type replaces it, which still answers what they wrote and fits their time. If Gemini wrote no spare, it is a prepared card. Each card can be swapped once. If no card fits, there is no swap.
 * **Given** a revealed card, **when** they save it, **then** it appears on the someday list.
 
 ### S4. Edit or let go

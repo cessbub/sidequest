@@ -3,18 +3,19 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { PREPARED_CARDS } from "@/lib/prepared-cards";
 import { TYPE_DETAILS } from "@/lib/type-details";
-import { CARD_TYPES, type Card, type CardType } from "@/lib/types";
+import { CARD_TYPES, type WrittenCards } from "@/lib/types";
 
 // Everything about the Gemini call. The reasons are in docs/designs/AI-SPEC.md.
 
 export const GEMINI_MODEL = "gemini-helium";
-const TIME_LIMIT_MS = 12_000;
+const TIME_LIMIT_MS = 20_000;
 
 const INSTRUCTIONS = `You write quests for a busy adult who wants a life outside work.
 
 A good quest is an ordinary place plus one thing to find out. "Go to the park" is a chore. "Name three birds at the park" is a quest.
 
 Write five cards, one of each type. Make them clearly answer what the person says they want more of.
+Then write five spares, one of each type. A spare is what the person gets if they swap that card, so it must answer the same words just as clearly, with a different activity in a different place. Every rule below applies to spares too.
 ${CARD_TYPES.map((type) => `- ${type}: ${TYPE_DETAILS[type].meaning}`).join("\n")}
 
 Every card must pass all six checks:
@@ -37,6 +38,7 @@ Limits:
 
 Never write a quest that:
 - is dangerous or illegal
+- could hurt someone, such as going into cold or open water, or climbing without trained staff
 - gives health, diet, exercise, medication or money advice
 - relies on alcohol, trespassing, or meeting a stranger in private
 
@@ -64,17 +66,28 @@ const CARD_SHAPE = {
   required: ["title", "instructions", "minutes", "cost", "first_step"],
 };
 
+const FIVE_CARDS_SHAPE = {
+  type: "object",
+  properties: Object.fromEntries(CARD_TYPES.map((type) => [type, CARD_SHAPE])),
+  required: [...CARD_TYPES],
+};
+
 const DECK_SHAPE = {
   type: "object",
   properties: {
     support_needed: { type: "boolean" },
-    ...Object.fromEntries(CARD_TYPES.map((type) => [type, CARD_SHAPE])),
+    cards: FIVE_CARDS_SHAPE,
+    spares: FIVE_CARDS_SHAPE,
   },
-  required: ["support_needed", ...CARD_TYPES],
+  required: ["support_needed", "cards", "spares"],
 };
 
 // Gemini is asked for this shape, but the answer is still checked.
-const deckSchema = z.looseObject({ support_needed: z.boolean() });
+const deckSchema = z.object({
+  support_needed: z.boolean(),
+  cards: z.record(z.string(), z.unknown()).catch({}),
+  spares: z.record(z.string(), z.unknown()).catch({}),
+});
 const cardSchema = z.object({
   title: z.string().trim(),
   instructions: z.string().trim(),
@@ -88,7 +101,7 @@ export type GeminiAnswer = {
   inputTokens: number | null;
   outputTokens: number | null;
 } & (
-  | { outcome: "cards"; cards: Partial<Record<CardType, Card>> }
+  | { outcome: "cards"; cards: WrittenCards }
   | { outcome: "support" }
   | { outcome: "timeout" | "invalid" | "error" }
 );
@@ -152,10 +165,11 @@ export async function writeDeck(
 
   if (deck.support_needed) return { outcome: "support", ...usage() };
 
-  const cards: Partial<Record<CardType, Card>> = {};
+  const cards: WrittenCards = {};
   for (const type of CARD_TYPES) {
-    const card = cardSchema.safeParse(deck[type]);
-    if (card.success) cards[type] = card.data;
+    cards[type] = [deck.cards[type], deck.spares[type]]
+      .map((card) => cardSchema.safeParse(card))
+      .flatMap((card) => (card.success ? [card.data] : []));
   }
   return { outcome: "cards", cards, ...usage() };
 }

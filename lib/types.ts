@@ -28,7 +28,15 @@ export type Card = {
   first_step: string;
 };
 
-export type DeckCard = Card & { type: CardType; source: CardSource };
+export type DeckCard = Card & {
+  type: CardType;
+  source: CardSource;
+  // The card a swap gives. Null means a swap uses a prepared card.
+  spare: Card | null;
+};
+
+// What Gemini wrote for each type, best first.
+export type WrittenCards = Partial<Record<CardType, Card[]>>;
 
 // What every server action returns when it doesn't open another page.
 // null means nothing has gone wrong.

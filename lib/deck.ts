@@ -2,9 +2,11 @@ import { PREPARED_CARDS, type PreparedCard } from "@/lib/prepared-cards";
 import {
   CARD_TYPES,
   type Card,
+  type CardSource,
   type CardType,
   type DeckCard,
   type LimitReason,
+  type WrittenCards,
 } from "@/lib/types";
 
 // The rules about cards and decks. Nothing here needs a network.
@@ -71,30 +73,46 @@ function pickOne<T>(items: T[]): T | undefined {
   return items[Math.floor(Math.random() * items.length)];
 }
 
-// The card a swap gives, or undefined if nothing else fits.
+// The card a swap gives: the spare Gemini wrote for the same answer, or else a
+// prepared card. Undefined if nothing else fits.
 export function pickSwap(
   type: CardType,
   timeMinutes: number,
   currentTitle: string,
-): PreparedCard | undefined {
-  return pickOne(fittingPreparedCards(type, timeMinutes, currentTitle));
+  spare: Card | null,
+): (Card & { source: CardSource }) | undefined {
+  if (spare) return { ...spare, source: "gemini" };
+
+  const prepared = pickOne(
+    fittingPreparedCards(type, timeMinutes, currentTitle),
+  );
+  return prepared && { ...prepared, source: "prepared" };
 }
 
-// Five cards, one of each type. Any type without a usable written card gets a
-// prepared one. Call it without written cards for a fully prepared deck.
+// Five cards, one of each type. The first usable card Gemini wrote is dealt and
+// the next is its spare. A type with none gets a prepared card. Call it without
+// written cards for a fully prepared deck.
 export function fillDeck(
   timeMinutes: number,
-  written: Partial<Record<CardType, Card>> = {},
+  written: WrittenCards = {},
 ): DeckCard[] {
   return CARD_TYPES.map((type) => {
-    const card = written[type];
-    if (card && brokenRule(type, card, timeMinutes) === null) {
-      return { ...card, type, source: "gemini" };
+    const [card, spare] = (written[type] ?? []).filter(
+      (option) => brokenRule(type, option, timeMinutes) === null,
+    );
+    if (card) {
+      const isDifferent = spare && spare.title !== card.title;
+      return {
+        ...card,
+        type,
+        source: "gemini",
+        spare: isDifferent ? spare : null,
+      };
     }
 
     const prepared = pickOne(fittingPreparedCards(type, timeMinutes));
     if (!prepared) throw new Error(`No prepared ${type} card fits`);
-    return { ...prepared, source: "prepared" };
+    return { ...prepared, source: "prepared", spare: null };
   });
 }
 

@@ -7,9 +7,9 @@ import {
   pickSwap,
 } from "@/lib/deck";
 import { PREPARED_CARDS } from "@/lib/prepared-cards";
-import { SAMPLE_ANSWERS } from "@/lib/sample-answers";
 import { needsSupport } from "@/lib/support";
 import { CARD_TYPES, type Card } from "@/lib/types";
+import { READY_ANSWERS } from "@/lib/worlds";
 
 const goodCard: Card = {
   title: "Name three birds",
@@ -62,7 +62,7 @@ describe("3. a card is unusable with", () => {
 test("4. a swap never returns the card being swapped", () => {
   PREPARED_CARDS.forEach((card) =>
     MANY.forEach(() =>
-      expect(pickSwap(card.type, 480, card.title)?.title).not.toBe(card.title),
+      expect(pickSwap(card.type, 480, card.title, null)?.title).not.toBe(card.title),
     ),
   );
 });
@@ -70,7 +70,7 @@ test("4. a swap never returns the card being swapped", () => {
 test("5. when no prepared card fits, no swap is offered", () => {
   // Only one prepared Connection card fits an hour.
   expect(fittingPreparedCards("connection", 60, "Swap one old photo")).toEqual([]);
-  expect(pickSwap("connection", 60, "Swap one old photo")).toBeUndefined();
+  expect(pickSwap("connection", 60, "Swap one old photo", null)).toBeUndefined();
 });
 
 test("6. the phrase list catches distress and leaves ordinary answers alone", () => {
@@ -89,11 +89,11 @@ test("7. limits allow the 10th and 200th deck, and report the personal one first
 
 test("8. a deck with one unusable Gemini card keeps the other four", () => {
   const deck = fillDeck(60, {
-    seed: goodCard,
-    expedition: { ...goodCard, minutes: 480 },
-    rediscovery: { ...goodCard, title: "" },
-    connection: goodCard,
-    wildcard: goodCard,
+    seed: [goodCard],
+    expedition: [{ ...goodCard, minutes: 480 }],
+    rediscovery: [{ ...goodCard, title: "" }],
+    connection: [goodCard],
+    wildcard: [goodCard],
   });
   expect(deck.map((card) => card.source)).toEqual([
     "gemini",
@@ -104,10 +104,35 @@ test("8. a deck with one unusable Gemini card keeps the other four", () => {
   ]);
 });
 
-test("9. every sample answer can be dealt", () => {
-  SAMPLE_ANSWERS.forEach(({ answer }) => {
+test("9. every world and sample answer can be dealt", () => {
+  READY_ANSWERS.forEach((answer) => {
     expect(answer.length).toBeGreaterThanOrEqual(3);
     expect(answer.length).toBeLessThanOrEqual(200);
     expect(needsSupport(answer)).toBe(false);
+  });
+});
+
+describe("10. a swap follows the person's answer", () => {
+  const spare = { ...goodCard, title: "Draw one tree" };
+
+  test("by giving the spare Gemini wrote for it", () => {
+    const [seed] = fillDeck(60, { seed: [goodCard, spare] });
+    expect(seed.spare).toEqual(spare);
+    expect(pickSwap("seed", 60, seed.title, seed.spare)).toEqual({
+      ...spare,
+      source: "gemini",
+    });
+  });
+
+  test("and deals the spare if the first card is unusable", () => {
+    const [seed] = fillDeck(60, { seed: [{ ...goodCard, title: "" }, spare] });
+    expect(seed.title).toBe("Draw one tree");
+    expect(seed.spare).toBeNull();
+  });
+
+  test("and never keeps an unusable or repeated spare", () => {
+    const tooLong = { ...spare, minutes: 90 };
+    expect(fillDeck(60, { seed: [goodCard, tooLong] })[0].spare).toBeNull();
+    expect(fillDeck(60, { seed: [goodCard, goodCard] })[0].spare).toBeNull();
   });
 });

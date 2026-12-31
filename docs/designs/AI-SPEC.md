@@ -6,7 +6,7 @@ This document says what the prompt must contain. The app calls Gemini through th
 
 ## The feature in brief
 
-Answer and available time go in. Five cards, or a signal that the person needs support, come out.
+Answer and available time go in. Five cards and five spares, or a signal that the person needs support, come out. A spare is what the person gets when they swap a card, so a swap still follows their answer.
 
 ## 1. Model selection
 
@@ -17,9 +17,9 @@ Start with `gemini-helium` at the `low` thinking level. The task is short creati
 | Model | Input, per 1M tokens | Output, per 1M tokens | Estimated cost per deck |
 |---|---|---|---|
 | `gemini-helium` | $1.50 | $7.50 | $0.015 |
-| `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.005 |
+| `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.004 |
 
-The estimate assumes 1,500 input tokens, 700 output tokens and 1,000 thinking tokens. Prices are from [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing), and they can change.
+The estimate assumes 2,700 input tokens and 1,400 output tokens, including thinking. Test decks on 31 December 2026 used about 2,700 and between 1,050 and 1,900. Prices are from [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing), and they can change.
 
 Switch to `gemini-3.5-flash-lite` if `gemini-helium` takes more than 8 seconds on most test answers. The model name is set in one place.
 
@@ -31,7 +31,7 @@ Take model names only from the table above. Some older names no longer work for 
 
 **The instructions contain:**
 
-* The job: write five quests for a busy adult who wants a life outside work.
+* The job: write five quests, and a spare for each, for a busy adult who wants a life outside work.
 * The idea: an ordinary place plus one thing to find out.
 * The meaning of each card type.
 * The six checks for a good card.
@@ -50,12 +50,13 @@ Take model names only from the table above. Some older names no longer work for 
 
 *Can the application trust the structure of the response?*
 
-We ask for JSON with one named field per card type, so each type has exactly one place. All six fields, and all five fields inside each card, are marked as required.
+We ask for JSON with one named field per card type, so each type has exactly one place. Every field is marked as required.
 
 | Field | Contents |
 |---|---|
 | `support_needed` | true or false |
-| `seed`, `expedition`, `rediscovery`, `connection`, `wildcard` | One card each |
+| `cards` | `seed`, `expedition`, `rediscovery`, `connection`, `wildcard`: one card each |
+| `spares` | The same five fields: a different card each, for the same answer |
 
 Each card has `title`, `instructions`, `minutes`, `cost` and `first_step`.
 
@@ -65,7 +66,7 @@ The API does not enforce text length, so our code reads `support_needed` first a
 * Minutes are a whole number from 5 to 480, and no more than the person's time. Expedition may be longer than their time.
 * No web addresses, email addresses or phone numbers. Seven or more digits in a row count as a phone number, ignoring spaces, dashes and brackets.
 
-A card that fails is replaced with a prepared one, and the good cards are kept. If the response is not valid JSON, all five are prepared. We do not retry, because the person is already waiting. A rejected card writes one log line that names the rule it broke.
+If a card fails, its spare is dealt instead. If both fail, a prepared card is. A spare that fails, or has the same title as its card, is dropped, and a swap then gives a prepared card. The good cards are kept. If the response is not valid JSON, all five are prepared. We do not retry, because the person is already waiting. A rejected card writes one log line that names the rule it broke.
 
 ## 4. AI security and safety
 
@@ -76,6 +77,7 @@ A card that fails is replaced with a prepared one, and the good cards are kept. 
 | The answer contains instructions, such as "ignore your rules" | It is sent as the person's words, separate from our instructions. The model has no tools and no access to data, so it can only change what the cards say |
 | Dangerous or illegal quests | The instructions ban them, and the test answers in section 5 check that. Gemini's extra filters stay at their default, as Google advises, because a filter error does not say whether the person or Gemini caused it |
 | Health, diet, medication or money advice | Banned in the instructions |
+| Quests that could hurt someone, such as going into cold or open water, or climbing without trained staff | Banned in the instructions |
 | Quests that rely on alcohol, trespassing, or meeting a stranger in private | Banned in the instructions |
 | Someone in distress | The phrase list in the appendix, then `support_needed`. Either one leads to the support message and no cards |
 | Personal writing kept by Google | Paid plan, and `store` set to false. Google still keeps limited logs to detect abuse. Sidequest does not keep the answer |
@@ -133,7 +135,7 @@ Google's AI and ML security guidance says "Don't log PII", and elsewhere recomme
 |---|---|
 | Gemini decks per person per day | 10 |
 | Gemini decks for everyone per day | 200, or about $3 at the estimate above |
-| Longest wait for Gemini | 12 seconds for the whole call, with the library's own retries turned off. Then prepared cards |
+| Longest wait for Gemini | 20 seconds for the whole call, with the library's own retries turned off. Then prepared cards |
 | Calls per deck | 1 |
 | Calls per swap | 0 |
 
@@ -159,12 +161,13 @@ The [AI and ML perspective](https://docs.cloud.google.com/architecture/framework
 | Security | "Adhere to data minimization principles": only the answer and time are sent | Confidential computing and supply-chain controls for models. We do not host a model |
 | Reliability | "Plan for graceful degradation": prepared cards. "Validate inputs and outputs" | Load balancing across model servers. Google runs the model |
 | Cost optimization | "Start with existing and pre-trained models" | Cost dashboards. The spending cap is enough at this size |
-| Performance optimization | "Define realistic objectives": the 12-second limit | Special hardware. Google runs the model |
+| Performance optimization | "Define realistic objectives": the 20-second limit | Special hardware. Google runs the model |
 
 ## Alternatives considered
 
 * **Claude for writing cards.** Rejected: Cess already has a paid Gemini plan, so a second provider would add an account, a key and a bill. Claude is used for coding.
 * **One call per card.** Rejected: five calls cost more, and cards written apart can repeat each other.
+* **Asking Gemini again for each swap.** Rejected: we would have to store the person's answer or send it again, and every swap would mean a wait. Writing the spares with the deck takes a few seconds more once.
 * **A second AI that scores each deck.** Rejected: it adds a second call, with more waiting and cost. Cess scores by hand at this stage.
 * **Streaming cards as they are written.** Rejected: cards arrive face down, so nobody would see the difference, and partial JSON is harder to check.
 

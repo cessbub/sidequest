@@ -34,20 +34,27 @@ export default async function JournalPage({
   return (
     <>
       <Nav current="/journal" />
-      <main className="mx-auto max-w-6xl px-5 py-10">
-        <h1 className="text-4xl sm:text-5xl">Journal</h1>
+      <main className="mx-auto max-w-6xl px-5 py-6 sm:py-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+          <h1 className="text-4xl sm:text-5xl">Journal</h1>
+          {quests && quests.length > 0 && (
+            <Link href="/today" className="text-link">
+              Deal my cards
+            </Link>
+          )}
+        </div>
         {error && (
           <p className="mt-6">That didn&apos;t work. Please try again.</p>
         )}
         {quests?.length === 0 && (
-          <p className="mt-6">
-            Your first stamp could take two minutes.{" "}
-            <Link href="/today" className="text-link">
-              Today
+          <div className="arrive mt-6 space-y-6">
+            <p>Your first stamp could take two minutes.</p>
+            <Link href="/today#two-minutes" className="button">
+              Got two minutes?
             </Link>
-          </p>
+          </div>
         )}
-        <ol className="mt-8 max-w-3xl divide-y-2 divide-dotted divide-forest/50">
+        <ol className="arrive mt-8 max-w-3xl divide-y-2 divide-dotted divide-forest/50">
           {quests?.map((quest, index) => (
             <li
               key={quest.id}

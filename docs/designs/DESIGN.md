@@ -43,10 +43,12 @@ This page introduces Cess and says why Sidequest exists.
 ### Today (`/today`)
 
 * Question: **What do you want more of in your life?** One text box, 200 characters, with the hint "I want to..."
-* Under the box, "Or start with one of these:" and six sample answers. Pressing one fills the box, and the person can still change it. The samples: See my friends more, Feel less like my job, Get outside, Make something with my hands, Try food I've never had, Surprise me.
+* Under the box, "Need an idea? Pick a world:" and the brand book's six worlds, each with its picture: Outdoors, Friends, Making, Learning, Play, Quiet.
+* Pressing a world fills the box, so a world and **Deal my cards** are enough. It also shows four ideas for that world, and pressing an idea fills the box with it. A world never replaces words the person typed.
+* Before a world is chosen, six mixed ideas are shown, starting with "Surprise me". The text for worlds and ideas is in `lib/worlds.ts`.
 * **How long have you got?** Three buttons: an hour, an afternoon, a day. An hour is already chosen.
 * Main button: **Deal my cards**
-* If the person already has a deck with cards: a link, **Back to your last cards**. It never says how many are left.
+* If the person already has a deck with cards: a link beside the main button, **Back to your last cards**. It never says how many are left.
 * Below it, one two-minute quest under the heading "Got two minutes?" with the button **I did it**.
 
 ### Deck (`/deck/[id]`)
@@ -68,7 +70,7 @@ This page introduces Cess and says why Sidequest exists.
 
 ### Journal (`/journal`)
 
-* Finished quests, newest first. Each shows its stamp, title, date and memory. Dates look like "31 Dec 2026", in the person's own time zone.
+* Finished quests, newest first. Each shows its stamp, title, date and memory. A link, **Deal my cards**, leads back to Today, here and on the Someday list. Dates look like "31 Dec 2026", in the person's own time zone.
 * It shows earned stamps only, never empty slots for stamps still to earn.
 
 ## What each action does
@@ -76,13 +78,13 @@ This page introduces Cess and says why Sidequest exists.
 | Action | Where | What the person sees | Can it be undone? |
 |---|---|---|---|
 | Reveal | Deck | The card turns over | No |
-| Swap | Deck, revealed and unsaved cards | A prepared card of the same type | No |
+| Swap | Deck, revealed and unsaved cards | Another card of the same type, which Gemini wrote for the same answer. If there isn't one, a prepared card | No |
 | Save | Deck, revealed cards | The button changes to "Saved", with a link to the Someday list | Yes, with Let it go |
 | Edit | Someday list | Title and instructions become editable | Yes, by editing again |
 | Let it go | Someday list | The card leaves the list | Yes, by saving it again, while its deck is still the latest one |
 | I did it | Someday list, Today | The memory box, then the stamp | No |
 
-Swap disappears after one use, and when no prepared card fits.
+Swap disappears after one use, and when there is no other card to give.
 
 ## Wording for every state
 
@@ -94,8 +96,9 @@ Swap disappears after one use, and when no prepared card fits.
 | Daily limit, one person | "You've reached today's limit of 10 Gemini decks, so here are five cards from our own collection." |
 | Daily limit, everyone | "Sidequest has reached today's shared limit for Gemini decks, so here are five cards from our own collection." |
 | Support message | "It sounds like things may be hard right now, and a deck of cards isn't enough help for that. If you might be in danger, please call your local emergency number now. You can find someone to talk to at findahelpline.com, or reach out to someone you trust." |
-| Empty someday list | "Nothing here yet. Save any card that makes you curious." |
-| Empty journal | "Your first stamp could take two minutes." with a link to Today |
+| Empty someday list | "Nothing here yet. Save any card that makes you curious." with a button to Today, **Deal my cards** |
+| Empty journal | "Your first stamp could take two minutes." with a button to the two-minute quest on Today, **Got two minutes?** |
+| A page is loading | Its menu and heading, with placeholder shapes below. A screen reader hears "Loading..." |
 | Answer too short | "Please write a little more. Three characters is enough." |
 | No time chosen | "Please pick how long you've got." |
 | Email already has an account | "That email already has an account. Sign in instead." with a link to Sign in |
@@ -150,7 +153,8 @@ A stamp is a perforated square in the card type's colour. It shows the type's ch
 
 ### Motion
 
-* **Dealing:** the cards shuffle while Gemini writes.
+* **Changing page:** the new page's menu and heading appear at once, and its content settles in.
+* **Dealing:** the cards shuffle while Gemini writes, then land on the table one by one.
 * **Turning a card over:** it flips.
 * **Finishing a quest:** its stamp presses down in the journal.
 

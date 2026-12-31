@@ -142,7 +142,7 @@ Packages to add: `vitest` and `server-only`.
 
 | File | What it does |
 |---|---|
-| `lib/gemini.ts` | The instructions, the response shape, the `low` thinking level, `store` false, the model name, and one 12-second deadline with the library's retries off. Marked `server-only` |
+| `lib/gemini.ts` | The instructions, the response shape, the `low` thinking level, `store` false, the model name, and one 20-second deadline with the library's retries off. Marked `server-only` |
 | `app/actions/quests.ts` | `dealDeck` follows all seven steps, including both limits |
 | `lib/deck.test.ts` | Adds test 8: a deck with one unusable Gemini card keeps the other four |
 

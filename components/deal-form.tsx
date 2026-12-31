@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import {
   type ReactNode,
   startTransition,
@@ -9,13 +11,19 @@ import {
 import { dealDeck } from "@/app/actions/quests";
 import { ActionMessage } from "@/components/action-message";
 import { CardFan } from "@/components/card-fan";
-import { SAMPLE_ANSWERS } from "@/lib/sample-answers";
 import { tryAction } from "@/lib/try-action";
 import { TIME_CHOICES, type ActionResult } from "@/lib/types";
+import { MIXED_SAMPLES, READY_ANSWERS, WORLDS } from "@/lib/worlds";
 
 // The children are the rest of the page. They disappear with the form when the
 // support message shows, because no card belongs next to it.
-export function DealForm({ children }: { children: ReactNode }) {
+export function DealForm({
+  lastDeckHref,
+  children,
+}: {
+  lastDeckHref: string | null;
+  children: ReactNode;
+}) {
   const [result, formAction, isPending] = useActionState(
     (previous: ActionResult, formData: FormData) =>
       tryAction(() => dealDeck(previous, formData)),
@@ -23,6 +31,17 @@ export function DealForm({ children }: { children: ReactNode }) {
   );
 
   const [answer, setAnswer] = useState("");
+  const [worldId, setWorldId] = useState<string | null>(null);
+  const world = WORLDS.find(({ id }) => id === worldId);
+
+  function chooseWorld(chosen: (typeof WORLDS)[number]) {
+    setWorldId(chosen.id);
+    // A world is enough to deal from, but it never replaces typed words.
+    if (answer.trim() === "" || READY_ANSWERS.has(answer)) {
+      setAnswer(chosen.answer);
+    }
+  }
+
   const [time, setTime] = useState<number>(TIME_CHOICES[0].minutes);
 
   if (result?.support) {
@@ -40,7 +59,7 @@ export function DealForm({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
+    <div className="arrive grid grid-cols-1 gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
       <form
         // Not "action": React resets a form after its action, which would
         // quietly put the time back to an hour.
@@ -50,10 +69,10 @@ export function DealForm({ children }: { children: ReactNode }) {
           startTransition(() => formAction(formData));
         }}
         noValidate
-        className="min-w-0 space-y-8"
+        className="min-w-0 space-y-6 sm:space-y-8"
       >
         <div>
-          <h1 id="question" className="mb-5 text-4xl sm:text-5xl">
+          <h1 id="question" className="mb-4 text-4xl sm:mb-5 sm:text-5xl">
             What do you want more of in your life?
           </h1>
           <textarea
@@ -66,16 +85,42 @@ export function DealForm({ children }: { children: ReactNode }) {
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
           />
-          <p id="samples" className="mt-3 mb-2">
-            Or start with one of these:
+          <p id="worlds" className="mt-4 mb-2">
+            Need an idea? Pick a world:
           </p>
-          {/* On a phone, two rows to swipe, so the main button stays in view. */}
           <ul
-            aria-labelledby="samples"
-            className="flex flex-wrap gap-2 max-sm:-mx-5 max-sm:grid max-sm:snap-x max-sm:grid-flow-col max-sm:grid-rows-2 max-sm:justify-start max-sm:overflow-x-auto max-sm:px-5 max-sm:py-1 max-sm:[scrollbar-width:none]"
+            aria-labelledby="worlds"
+            className="swipe-row gap-2 sm:grid sm:grid-cols-6"
           >
-            {SAMPLE_ANSWERS.map((sample) => (
-              <li key={sample.label} className="flex-none snap-start scroll-ml-5">
+            {WORLDS.map((option) => (
+              <li key={option.id}>
+                <button
+                  type="button"
+                  aria-pressed={option.id === worldId}
+                  onClick={() => chooseWorld(option)}
+                  className="world"
+                >
+                  <Image
+                    src={`/worlds/${option.id}.png`}
+                    alt=""
+                    width={320}
+                    height={256}
+                    sizes="5rem"
+                    loading="eager"
+                    className="h-12 w-16 object-contain sm:h-14 sm:w-20"
+                  />
+                  {option.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <ul
+            key={worldId}
+            aria-label={world ? `Ideas for ${world.label}` : "Ideas"}
+            className="arrive swipe-row mt-3 gap-2"
+          >
+            {(world?.samples ?? MIXED_SAMPLES).map((sample) => (
+              <li key={sample.label}>
                 <button
                   type="button"
                   aria-pressed={answer === sample.answer}
@@ -110,13 +155,20 @@ export function DealForm({ children }: { children: ReactNode }) {
 
         <ActionMessage result={result} />
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="button w-full text-lg sm:w-auto sm:px-10"
-        >
-          {isPending ? "Shuffling..." : "Deal my cards"}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <button
+            type="submit"
+            disabled={isPending}
+            className="button w-full text-lg sm:w-auto sm:px-10"
+          >
+            {isPending ? "Shuffling..." : "Deal my cards"}
+          </button>
+          {lastDeckHref && (
+            <Link href={lastDeckHref} className="text-link">
+              Back to your last cards
+            </Link>
+          )}
+        </div>
       </form>
 
       <div className="space-y-8">

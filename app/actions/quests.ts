@@ -11,11 +11,13 @@ import { TWO_MINUTE_QUEST } from "@/lib/prepared-cards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { needsSupport } from "@/lib/support";
 import {
+  CARD_TYPES,
   TIME_CHOICES,
   type ActionResult,
   type Card,
   type CardType,
   type DeckReason,
+  type WrittenCards,
 } from "@/lib/types";
 
 const FAILED = { message: SOMETHING_ELSE };
@@ -84,7 +86,7 @@ export async function dealDeck(
     return FAILED;
   }
 
-  let written: Partial<Record<CardType, Card>> = {};
+  let written: WrittenCards = {};
   let details: DeckDetails = {};
 
   if (hasGemini) {
@@ -116,9 +118,11 @@ export async function dealDeck(
     }
   }
 
-  for (const [type, card] of Object.entries(written)) {
-    const rule = brokenRule(type as CardType, card, time);
-    if (rule) console.warn(`Rejected ${type} card in deck ${deck.id}: ${rule}`);
+  for (const type of CARD_TYPES) {
+    for (const card of written[type] ?? []) {
+      const rule = brokenRule(type, card, time);
+      if (rule) console.warn(`Rejected ${type} card in deck ${deck.id}: ${rule}`);
+    }
   }
 
   const cards = fillDeck(time, written);
@@ -203,7 +207,7 @@ export async function swapCard(questId: string): Promise<ActionResult> {
 
   const { data: quest } = await supabase
     .from("quests")
-    .select("type, title, decks(time_minutes)")
+    .select("type, title, spare, decks(time_minutes)")
     .eq("id", questId)
     .eq("owner_id", userId)
     .eq("state", "revealed")
@@ -211,11 +215,17 @@ export async function swapCard(questId: string): Promise<ActionResult> {
     .maybeSingle<{
       type: CardType;
       title: string;
+      spare: Card | null;
       decks: { time_minutes: number } | null;
     }>();
   if (!quest?.decks) return NOT_FOUND;
 
-  const card = pickSwap(quest.type, quest.decks.time_minutes, quest.title);
+  const card = pickSwap(
+    quest.type,
+    quest.decks.time_minutes,
+    quest.title,
+    quest.spare,
+  );
   if (!card) return FAILED;
 
   const { data, error } = await supabase
@@ -226,7 +236,7 @@ export async function swapCard(questId: string): Promise<ActionResult> {
       minutes: card.minutes,
       cost: card.cost,
       first_step: card.first_step,
-      source: "prepared",
+      source: card.source,
       swapped: true,
     })
     .eq("id", questId)

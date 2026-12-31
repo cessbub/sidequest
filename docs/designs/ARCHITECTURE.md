@@ -14,7 +14,7 @@ Browser
   v
 Next.js on Netlify --- sign-in, reads, writes ----> Supabase (Auth and Postgres)
   |
-  +---- one request per deck, 12-second limit ----> Gemini API
+  +---- one request per deck, 20-second limit ----> Gemini API
 ```
 
 | Part | Job |
@@ -57,6 +57,7 @@ The person's answer is never stored. It exists only while their cards are being 
 | `source` | `gemini` or `prepared` |
 | `state` | `face_down`, `revealed`, `saved` or `done` |
 | `swapped` | Whether the one swap has been used |
+| `spare` | The second card Gemini wrote for the same answer, used by a swap. Empty if there is none |
 | `memory`, `done_at` | Filled when the quest is finished. Memory can be empty |
 
 A stamp is drawn from `type` and `done_at`, so it needs no table.
@@ -71,7 +72,7 @@ face_down -> revealed -> saved -> done
                 +- let go -+
 ```
 
-A swap replaces the title, instructions, minutes, cost, first step and `source` in the same row, and keeps it `revealed`. The two-minute quest is a Seed, is created as `done`, and can be done more than once. Any other change is refused.
+A swap uses the spare, or a prepared card if there is no spare. It replaces the title, instructions, minutes, cost, first step and `source` in the same row, and keeps it `revealed`. The two-minute quest is a Seed, is created as `done`, and can be done more than once. Any other change is refused.
 
 ## Server actions
 
@@ -89,7 +90,7 @@ These are the app's only write paths. All of them except `signUp`, `signIn` and 
 | `signOut` | nothing | none | Signs out and returns to Welcome |
 | `dealDeck` | answer, time | 3 to 200 characters after trimming; time is 60, 240 or 480 | Runs the deck builder. Opens the deck or shows the support message |
 | `revealCard` | quest id | Yours, `face_down` | Sets `revealed` |
-| `swapCard` | quest id | Yours, `revealed`, not swapped, a fitting card exists | Replaces the text and sets `swapped` |
+| `swapCard` | quest id | Yours, `revealed`, not swapped, a spare or a fitting prepared card exists | Replaces the text and sets `swapped` |
 | `saveCard` | quest id | Yours, `revealed` | Sets `saved` |
 | `editQuest` | quest id, title, instructions | Yours, `saved`; 1 to 60 and 1 to 240 characters | Updates the text |
 | `letGo` | quest id | Yours, `saved` | Sets `revealed` |
@@ -105,14 +106,14 @@ These are the app's only write paths. All of them except `signUp`, `signIn` and 
 3. Record a deck with `used_gemini` on, then count today's decks with it on, for this person and for everyone. Today starts at midnight UTC. If this person has more than 10, or everyone has more than 200, turn it off, set the reason and go to step 6. The personal limit is reported first.
 4. Call Gemini once. [AI-SPEC.md](AI-SPEC.md) owns the time limit and the checks.
 5. If Gemini says the person needs support, show the support message and stop. The deck keeps the result `none`, which does not say why.
-6. Fill every missing or unusable card with a prepared one of the same type.
+6. For each type, deal the first usable card Gemini wrote and keep the second as its spare. Fill a type that has none with a prepared card.
 7. Save five quests, then set the result. It is `gemini` if at least one card came from Gemini, and `prepared` otherwise. If Gemini was called and no card was usable, set the reason to `failed`.
 
 Recording before counting stops two quick requests from both slipping under a limit. Two requests at exactly the limit may both be refused, which we accept.
 
 Someone who opens a deck with the result `none` sees "not found". The "Back to your last cards" link uses the newest deck whose result is not `none`, and is hidden if there isn't one.
 
-**Choosing a prepared card.** Take the cards of that type that fit the time and pick one at random. A swap never offers the card it replaces. If someone saved a prepared card, edited it and let it go, a swap may offer the original again, which we accept. A card fits if its minutes are no more than the chosen time, and Expedition always fits. Every other type has a prepared card of 60 minutes or less, so a deck can always be filled.
+**Choosing a prepared card.** Take the cards of that type that fit the time and pick one at random. A swap without a spare works the same way, and never offers the card it replaces. If someone saved a prepared card, edited it and let it go, a swap may offer the original again, which we accept. A card fits if its minutes are no more than the chosen time, and Expedition always fits. Every other type has a prepared card of 60 minutes or less, so a deck can always be filled.
 
 **Order.** A deck always shows Seed, Expedition, Rediscovery, Connection, Wildcard. The someday list shows the most recently dealt quests first, and the journal shows the most recently finished first.
 
@@ -146,19 +147,19 @@ A signed-in person could change their own quests by calling Supabase directly, f
 
 | Service | Setting |
 |---|---|
-| Supabase | Project in US East (Ohio), next to Netlify's default server region. Confirm Email off. CAPTCHA off |
-| Netlify | Project visibility set to public. Build command `npm run build`, publish folder `.next`, `NODE_VERSION` set to 24. The two server-only keys marked as secret |
+| Supabase | The live project is in Ireland (`eu-west-1`). US East (Ohio), next to Netlify's default server region, would be faster, but a project's region can't be changed later. Confirm Email off. CAPTCHA off |
+| Netlify | Project visibility set to public. Runtime set to Next.js: without it, Netlify publishes the raw build files and every page is "not found". Build command `npm run build`, publish folder `.next`, `NODE_VERSION` set to 24. The two server-only keys marked as secret |
 | Gemini | Billing on, with a positive balance if the account is prepaid. Project spending cap set |
 
 Node 22 or later is required by the Gemini library.
 
-Netlify gives server code 60 seconds, which leaves room for the 12-second Gemini limit. On the free plan, server code runs in Ohio and the region cannot be changed.
+Netlify gives server code 60 seconds, which leaves room for the 20-second Gemini limit. On the free plan, server code runs in Ohio and the region cannot be changed.
 
 ### Deploying
 
 Netlify builds the live site each time `main` is pushed to GitHub. Each successful live deploy uses 15 of the free plan's 300 monthly credits. A failed one is free. If the credits run out, Netlify pauses every site on the account. We push at the end of each phase in the [implementation plan](IMPLEMENTATION-PLAN.md), and twice in phase 1.
 
-Netlify's Next.js adapter has [open bug reports](https://github.com/opennextjs/opennextjs-netlify/issues/3575) of `proxy.ts` failing to build. One person reports it passing on Linux. We have not seen it confirmed on Netlify's own servers, so the first deploy is the test. We never build for Netlify from a laptop.
+Netlify's Next.js adapter has [open bug reports](https://github.com/opennextjs/opennextjs-netlify/issues/3575) of `proxy.ts` failing to build. One person reports it passing on Linux. It works on Netlify's own servers: our first full deploy, on 31 December 2026, built it without changes. We never build for Netlify from a laptop.
 
 If that deploy fails on `proxy.ts`:
 
@@ -194,11 +195,12 @@ The framework's core principles also shape the design. "Simplify your design and
 |---|---|
 | Supabase pauses a free project after about 7 days of low activity | Use the app every day until the interview, and watch for Supabase's warning email |
 | Netlify credits run out and the site is paused | One push per phase, two in phase 1, and at least 60 credits left for the review period |
-| `proxy.ts` fails on Netlify | The first deploy tests it, with two fallbacks above |
+| `proxy.ts` fails on Netlify after an upgrade | It works today. Two fallbacks are above |
+| The database is in Ireland and the app runs in Ohio by default | Each page waits for the trip across the Atlantic. Accepted for this version |
 | Someone creates many accounts | The app-wide limit holds. Real people may then get prepared cards that day |
 | An unverified email means a lost password cannot be reset | Accepted for this version |
 | The phrase list misses someone in distress | Gemini makes a second check, but only when it is called and answers. Past a limit, or when it fails, the phrase list is the only check |
-| An hour-long deck repeats prepared cards | Only one prepared Connection and one Wildcard card fit an hour. Accepted for this version |
+| An hour-long deck of prepared cards repeats itself | Only one prepared Connection and one Wildcard card fit an hour. Accepted for this version |
 | Netlify's free plan keeps logs for 24 hours | The `decks` row keeps the result, reason and timing |
 
 *Drafted with EGM, the [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model)*

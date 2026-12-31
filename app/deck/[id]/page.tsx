@@ -31,6 +31,7 @@ type Quest = Card & {
   source: CardSource;
   state: QuestState;
   swapped: boolean;
+  spare: Card | null;
 };
 
 const PREPARED_LINES: Record<DeckReason | "off", string> = {
@@ -77,9 +78,10 @@ export default async function DeckPage({ params }: PageProps<"/deck/[id]">) {
         <Deck
           cards={quests.map((quest) => {
             if (quest.state === "face_down") {
-              return { id: quest.id, state: quest.state };
+              return { id: quest.id, state: quest.state, type: quest.type };
             }
-            const { id, state, type, source, swapped, ...card } = quest;
+            // The spare stays on the server until someone swaps.
+            const { id, state, type, source, swapped, spare, ...card } = quest;
             return {
               id,
               state,
@@ -88,8 +90,9 @@ export default async function DeckPage({ params }: PageProps<"/deck/[id]">) {
               card,
               canSwap:
                 !swapped &&
-                fittingPreparedCards(type, deck.time_minutes, card.title)
-                  .length > 0,
+                (spare !== null ||
+                  fittingPreparedCards(type, deck.time_minutes, card.title)
+                    .length > 0),
             };
           })}
         />
@@ -124,7 +127,7 @@ async function loadDeck(
     supabase
       .from("quests")
       .select(
-        "id, type, title, instructions, minutes, cost, first_step, source, state, swapped",
+        "id, type, title, instructions, minutes, cost, first_step, source, state, swapped, spare",
       )
       .eq("deck_id", deckId)
       .eq("owner_id", userId)
