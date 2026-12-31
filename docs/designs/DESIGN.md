@@ -37,8 +37,17 @@ This page introduces Cess and says why Sidequest exists.
 
 ### Sign up and sign in (`/sign-up`, `/sign-in`)
 
-* Both pages ask for an email and a password.
-* Buttons: **Sign up** and **Sign in**. Links between them: "Already have an account? Sign in" and "New here? Sign up".
+* Both pages ask for an email and a password. Someone who is already signed in goes to Today.
+* The password box has a **Show** button that turns into **Hide**. Under a new password: "At least 8 characters".
+* Buttons: **Sign up** and **Sign in**. Links between them: "Already have an account? Sign in" and "New here? Sign up". Sign in also has "Forgot your password?".
+* If Supabase's Confirm Email is on, the form is replaced by **Check your email**: "Open the link we sent to finish setting up your account. It went to [email]. If it isn't there in a few minutes, look in your spam folder." Buttons: **Send it again** and **Use a different email**. Signing in before opening the link shows the same thing.
+* The link in the email signs the person in and opens Today.
+
+### Forgot and choose a new password (`/forgot-password`, `/reset-password`)
+
+* Forgot your password? asks for an email: "Enter your email, and we'll send you a link to choose a new one." Button: **Send the link**.
+* The answer is the same whether or not the email has an account: "If there's an account for this email, a link to choose a new password is on its way to [email]."
+* The link opens **Choose a new password**, with one box and **Save new password**. Saving signs the person out everywhere else and opens Today.
 
 ### Today (`/today`)
 
@@ -104,6 +113,12 @@ Swap disappears after one use, and when there is no other card to give.
 | Email already has an account | "That email already has an account. Sign in instead." with a link to Sign in |
 | Email not valid | "Please check the email address and try again." |
 | Password too short | "Please use at least 8 characters for your password." |
+| New password is the current one | "That's your current password. Please choose a new one." |
+| Password too long | "Please use at most 72 characters for your password." |
+| Too many emails sent | "We can't send another email just yet. Please wait a few minutes and try again." |
+| Confirmation link is old or used | "That link has expired or was already used. Sign in, and we can send you a new one." |
+| Confirmation link opened in another browser | "Please sign in to continue." |
+| Reset link is old, used or opened in another browser | "That link didn't work. It can be used once, in the browser you asked from. You can get a new one here." |
 | Wrong email or password | "That email and password don't match. Try again." |
 | Deck or quest not found | "We couldn't find that." with a link to Today |
 | Title or instructions left empty while editing | "A quest needs a title and instructions." |

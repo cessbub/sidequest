@@ -45,4 +45,6 @@ export type ActionResult = {
   link?: { href: string; label: string };
   // True when the support message should replace the form.
   support?: boolean;
+  // True when an email link has to be opened before the person can go on.
+  checkEmail?: boolean;
 } | null;

@@ -22,6 +22,7 @@ Tested on my laptop, with the same database rules and the real Gemini:
 
 * Swapping a card for another one that Gemini wrote for the same answer.
 * Picking one of six worlds for ideas instead of typing.
+* Confirming an email, resending the link, and resetting a password, with a stand-in for Supabase's sign-in service.
 * Editing a saved quest, letting one go, the two-minute quest, and finishing a quest with or without a memory.
 * Opening someone else's deck. It says "We couldn't find that."
 * Falling back to prepared cards when Gemini is slow, fails or sends something unusable, and at the daily limit.
@@ -29,7 +30,7 @@ Tested on my laptop, with the same database rules and the real Gemini:
 
 ## What is incomplete
 
-* There is no password reset, because the app doesn't verify email addresses.
+* Password reset is built, but its emails only reach my own team until I set up an email sender. Until then, new accounts aren't asked to confirm their email either.
 * There is no delete-account button. Open an issue in this repository saying you'd like your data removed. Leave out your email address, because issues are public, and I'll reply with a private way to confirm your account.
 * You can swap each card once.
 * If the support message appears by mistake, you have to open another page to get back to the question.
@@ -50,9 +51,10 @@ You need Node 22 or later, a Supabase project and a Gemini API key.
 ### Set up Supabase and Gemini
 
 1. In Supabase, open the SQL editor and run the two files in `supabase/migrations` in order.
-2. In the email sign-in settings, turn off Confirm Email. Check that CAPTCHA is off.
-3. Copy the project URL, publishable key and secret key from the project's API settings.
-4. Create a Gemini key in Google AI Studio. Turn on billing and set a spending cap, because the free service may use what people type.
+2. In the sign-in settings, check that CAPTCHA is off. Turn off Confirm Email, unless you have set up custom SMTP: Supabase's own sender only reaches your team.
+3. In URL Configuration, set the Site URL to your live address.
+4. Copy the project URL, publishable key and secret key from the project's API settings.
+5. Create a Gemini key in Google AI Studio. Turn on billing and set a spending cap, because the free service may use what people type.
 
 ### Run it on your computer
 

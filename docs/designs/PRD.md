@@ -57,7 +57,7 @@ If time runs out, cut from the bottom, with the exceptions in the [implementatio
 * Sharing and social features
 * Location, maps, search and named venues
 * Photo uploads, reminders and profiles
-* Social sign-in and password reset
+* Social sign-in
 * An interactive world map, generated images and native mobile apps
 * "My life in seasons" and "A year well lived"
 

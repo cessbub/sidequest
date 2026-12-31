@@ -172,7 +172,7 @@ Do steps 1 to 5 on the live site, in a private window with a new account. Do ste
 4. Try the first account's deck address from a second account.
 5. Use the app with a keyboard only, then at 375px wide.
 6. Run `npm test`, `npm run lint` and `npm run build`.
-7. Fill in every "fill in" line in the README and ARCHITECTURE. Check that the README says accounts are deleted on request, lost passwords cannot be reset, and cards are in English only. Push by minute 115.
+7. Fill in every "fill in" line in the README and ARCHITECTURE. Check that the README says accounts are deleted on request, how password resets work, and that cards are in English only. Push by minute 115.
 
 ## After the 2 hours
 

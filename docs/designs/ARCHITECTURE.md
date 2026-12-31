@@ -76,7 +76,7 @@ A swap uses the spare, or a prepared card if there is no spare. It replaces the 
 
 ## Server actions
 
-These are the app's only write paths. All of them except `signUp`, `signIn` and `signOut` first confirm who is signed in.
+These are the app's only write paths. All of them first confirm who is signed in, except the ones people use while signed out: `signUp`, `signIn`, `signOut`, `resendConfirmation` and `requestReset`.
 
 * **Every action returns the same shape:** success, or one message from [DESIGN.md](DESIGN.md) to show in place. After success, `signUp`, `signIn` and `dealDeck` open the next page, the two finish actions open the Journal, `signOut` opens Welcome, and the rest refresh the current page.
 * **Each change to a quest is one update that includes the state it expects.** If no row changes, the action counts as "not found". This stops a double press from erasing a memory.
@@ -85,7 +85,10 @@ These are the app's only write paths. All of them except `signUp`, `signIn` and 
 
 | Action | Takes | Checks | Does |
 |---|---|---|---|
-| `signUp` | email, password | Valid email, 8 or more characters | Creates the account and signs in |
+| `signUp` | email, password | Valid email, 8 or more characters | Creates the account. Signs in, or sends a confirmation email if Confirm Email is on |
+| `resendConfirmation` | email | Valid email | Sends the confirmation email again |
+| `requestReset` | email | Valid email | Sends a reset link if the account exists. Never says whether it does |
+| `resetPassword` | password | Signed in, by the link in the email. 8 to 72 characters | Changes the password and signs out every other device |
 | `signIn` | email, password | Supabase checks them | Signs in |
 | `signOut` | nothing | none | Signs out and returns to Welcome |
 | `dealDeck` | answer, time | 3 to 200 characters after trimming; time is 60, 240 or 480 | Runs the deck builder. Opens the deck or shows the support message |
@@ -147,13 +150,19 @@ A signed-in person could change their own quests by calling Supabase directly, f
 
 | Service | Setting |
 |---|---|
-| Supabase | The live project is in Ireland (`eu-west-1`). US East (Ohio), next to Netlify's default server region, would be faster, but a project's region can't be changed later. Confirm Email off. CAPTCHA off |
+| Supabase | The live project is in Ireland (`eu-west-1`). US East (Ohio), next to Netlify's default server region, would be faster, but a project's region can't be changed later. Site URL set to the live address. CAPTCHA off. Confirm Email works on or off: see "Email" below |
 | Netlify | Project visibility set to public. Runtime set to Next.js: without it, Netlify publishes the raw build files and every page is "not found". Build command `npm run build`, publish folder `.next`, `NODE_VERSION` set to 24. The two server-only keys marked as secret |
 | Gemini | Billing on, with a positive balance if the account is prepaid. Project spending cap set |
 
 Node 22 or later is required by the Gemini library.
 
 Netlify gives server code 60 seconds, which leaves room for the 20-second Gemini limit. On the free plan, server code runs in Ohio and the region cannot be changed.
+
+### Email
+
+Confirmation and reset links lead to `/auth/confirm`, which signs the person in and sends them on. It accepts both kinds of link Supabase can send: a code, which only works in the browser that asked, and a token, which works in any browser but needs our own email templates.
+
+Supabase's built-in sender is for testing. It only delivers to members of the project's team, and sends two messages an hour. Our own sender (custom SMTP) has to be set up before Confirm Email is turned on, or nobody else could finish signing up.
 
 ### Deploying
 
@@ -185,7 +194,7 @@ The framework's core principles also shape the design. "Simplify your design and
 
 * **Everything on Google Cloud, with Cloud Run, Firebase and Firestore.** Rejected: it would match the framework most closely, but it has more services to set up and connect than Supabase and Netlify do.
 * **Hosting on Vercel.** Rejected: fill in Cess's reason. The cost of this choice is the `proxy.ts` risk above, because Vercel makes Next.js and supports new versions first.
-* **A separate backend service.** Rejected: a second thing to deploy adds nothing for one app with 11 actions.
+* **A separate backend service.** Rejected: a second thing to deploy adds nothing for one app with 14 actions.
 * **Counting limits in memory.** Rejected: Netlify can run several copies of the app, and each would keep its own count.
 * **Separate tables for memories and stamps.** Rejected: each finished quest has at most one of each, so separate tables would add work and no new information.
 
@@ -198,7 +207,7 @@ The framework's core principles also shape the design. "Simplify your design and
 | `proxy.ts` fails on Netlify after an upgrade | It works today. Two fallbacks are above |
 | The database is in Ireland and the app runs in Ohio by default | Each page waits for the trip across the Atlantic. Accepted for this version |
 | Someone creates many accounts | The app-wide limit holds. Real people may then get prepared cards that day |
-| An unverified email means a lost password cannot be reset | Accepted for this version |
+| Supabase's built-in email only reaches the project's own team, two messages an hour | Confirm Email stays off, and resets reach nobody else, until our own email sender is set up |
 | The phrase list misses someone in distress | Gemini makes a second check, but only when it is called and answers. Past a limit, or when it fails, the phrase list is the only check |
 | An hour-long deck of prepared cards repeats itself | Only one prepared Connection and one Wildcard card fit an hour. Accepted for this version |
 | Netlify's free plan keeps logs for 24 hours | The `decks` row keeps the result, reason and timing |
