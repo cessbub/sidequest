@@ -66,7 +66,7 @@ These are the requirements.
 
 ### S1. Make an account
 
-* **Given** a visitor who is 18 or older, **when** they enter an email and password and confirm their age, **then** they are signed in and see Today without waiting for an email.
+* **Given** a visitor, **when** they enter an email and password, **then** they are signed in and see Today without waiting for an email.
 * **Given** a signed-in person, **when** they sign out and sign back in, **then** their quests are still there.
 * **Given** an email that already has an account, **when** someone signs up with it, **then** the page tells them to sign in instead.
 
@@ -140,6 +140,6 @@ We can count saved and finished quests in the database. We never show those coun
 | It looks like any self-improvement app | Goal 4. The first screen shows Cess's name, words and own quests. Signed-in pages do not mention Cess, which we accept for this version |
 | The friend's real obstacle is something else | Cess asks the friend, and changes the time question if it solves the wrong problem |
 | Work goes past 2 hours | Build order, with the cuts described under Goals |
-| Someone under 18 signs up | An age confirmation at sign-up. We cannot verify it |
+| Someone under 18 signs up | Sign-up doesn't ask for an age. Accepted for this version |
 
 *Drafted with EGM, the [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model)*

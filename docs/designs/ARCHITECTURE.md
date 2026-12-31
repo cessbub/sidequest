@@ -84,7 +84,7 @@ These are the app's only write paths. All of them except `signUp`, `signIn` and 
 
 | Action | Takes | Checks | Does |
 |---|---|---|---|
-| `signUp` | email, password, age confirmation | Valid email, 8 or more characters, box ticked | Creates the account and signs in |
+| `signUp` | email, password | Valid email, 8 or more characters | Creates the account and signs in |
 | `signIn` | email, password | Supabase checks them | Signs in |
 | `signOut` | nothing | none | Signs out and returns to Welcome |
 | `dealDeck` | answer, time | 3 to 200 characters after trimming; time is 60, 240 or 480 | Runs the deck builder. Opens the deck or shows the support message |

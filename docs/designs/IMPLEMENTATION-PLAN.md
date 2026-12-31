@@ -81,7 +81,7 @@ Packages to add: `@supabase/supabase-js`, `@supabase/ssr` and `zod`.
 
 **Push twice in this phase.** Push first as soon as the starter and `proxy.ts` build on the laptop, before the forms are finished. If Netlify fails on `proxy.ts`, use the fallbacks under "Deploying" in ARCHITECTURE. Push again when the forms are finished.
 
-**Check:** in a private window, sign up with a new email, sign out and sign back in. An unticked age box is refused. `/today` leads to Sign in when signed out.
+**Check:** in a private window, sign up with a new email, sign out and sign back in. `/today` leads to Sign in when signed out.
 
 ### Phase 2. Prepared deck
 

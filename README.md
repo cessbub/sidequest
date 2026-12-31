@@ -23,7 +23,7 @@ Fill in at the end of the build. These limits are already known:
 * Swapped cards come from a small set I approved, so they aren't written for your answer.
 * Cards are written in English only.
 * Each person can get 10 Gemini decks a day, and everyone together can get 200. After that, cards come from the prepared set.
-* The app can't check that someone is 18.
+* Sign-up doesn't ask for an age, so the app can't tell if someone is under 18.
 
 ## Privacy
 

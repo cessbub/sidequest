@@ -9,12 +9,10 @@ const SOMETHING_ELSE = "That didn't work. Please try again.";
 
 const CHECK_EMAIL = "Please check the email address and try again.";
 const SHORT_PASSWORD = "Please use at least 8 characters for your password.";
-const CONFIRM_AGE = "Please confirm that you're 18 or older to sign up.";
 
 const signUpSchema = z.object({
   email: z.string(CHECK_EMAIL).trim().pipe(z.email(CHECK_EMAIL)),
   password: z.string(SHORT_PASSWORD).min(8, SHORT_PASSWORD),
-  adult: z.literal("on", CONFIRM_AGE),
 });
 
 const signInSchema = z.object({
@@ -31,7 +29,6 @@ export async function signUp(
     return { message: input.error.issues[0].message };
   }
 
-  // The age answer is checked above and never stored.
   const { email, password } = input.data;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({ email, password });

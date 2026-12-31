@@ -37,7 +37,7 @@ This page introduces Cess and says why Sidequest exists.
 
 ### Sign up and sign in (`/sign-up`, `/sign-in`)
 
-* Both pages ask for an email and a password. Sign-up also has one checkbox: "I'm 18 or older." The answer is checked and not stored.
+* Both pages ask for an email and a password.
 * Buttons: **Sign up** and **Sign in**. Links between them: "Already have an account? Sign in" and "New here? Sign up".
 
 ### Today (`/today`)
@@ -96,7 +96,6 @@ Swap disappears after one use, and when no prepared card fits.
 | Email already has an account | "That email already has an account. Sign in instead." with a link to Sign in |
 | Email not valid | "Please check the email address and try again." |
 | Password too short | "Please use at least 8 characters for your password." |
-| Age box not ticked | "Please confirm that you're 18 or older to sign up." |
 | Wrong email or password | "That email and password don't match. Try again." |
 | Deck or quest not found | "We couldn't find that." with a link to Today |
 | Anything else | "That didn't work. Please try again." |

@@ -15,7 +15,6 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
   // people don't have to type everything again after a mistake.
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [adult, setAdult] = useState(false);
 
   return (
     // noValidate: our own messages show instead of the browser's.
@@ -51,20 +50,6 @@ export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
           onChange={(event) => setPassword(event.target.value)}
         />
       </div>
-
-      {isSignUp && (
-        <label className="flex min-h-11 cursor-pointer items-center gap-3">
-          <input
-            name="adult"
-            type="checkbox"
-            required
-            className="size-5 accent-forest"
-            checked={adult}
-            onChange={(event) => setAdult(event.target.checked)}
-          />
-          I&apos;m 18 or older.
-        </label>
-      )}
 
       <ActionMessage result={result} />
 
