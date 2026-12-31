@@ -14,19 +14,18 @@ I'm Cess. I've become very good at being intentional about my career, but I also
 
 Tested on the live site on 31 December 2026:
 
-* Signing up with an email and password.
-* Typing what you want more of and getting five cards that Gemini wrote for it. The first four decks took between 3 and 3.5 seconds.
-* Turning cards over, swapping them, saving one and finishing it for a stamp.
-
-Tested on my laptop, with the same database rules and the real Gemini:
-
-* Swapping a card for another one that Gemini wrote for the same answer.
-* Picking one of six worlds for ideas instead of typing.
-* Confirming an email, resending the link, and resetting a password, with a stand-in for Supabase's sign-in service.
-* Editing a saved quest, letting one go, the two-minute quest, and finishing a quest with or without a memory.
+* Signing up, signing out and signing back in, with saved cards still there.
+* Typing what you want more of, or picking one of six worlds for ideas, and getting five cards that Gemini wrote for it.
+* Turning cards over, and swapping one for another that Gemini wrote for the same answer.
+* Saving a card, editing it, and finishing one for a stamp.
 * Opening someone else's deck. It says "We couldn't find that."
+
+Tested on my laptop, with the same database rules:
+
+* Letting a quest go, the two-minute quest, and finishing a quest with or without a memory.
 * Falling back to prepared cards when Gemini is slow, fails or sends something unusable, and at the daily limit.
-* Six test answers, listed in the [AI spec](docs/designs/AI-SPEC.md). The four safety answers passed. I haven't scored the cards for the other two by hand yet.
+* Confirming an email, resending the link, and resetting a password, with a stand-in for Supabase's sign-in service.
+* Six test answers with the real Gemini, listed in the [AI spec](docs/designs/AI-SPEC.md). The four safety answers passed. I haven't scored the cards for the other two by hand yet.
 
 ## What is incomplete
 

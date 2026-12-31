@@ -193,7 +193,7 @@ The framework's core principles also shape the design. "Simplify your design and
 ## Alternatives considered
 
 * **Everything on Google Cloud, with Cloud Run, Firebase and Firestore.** Rejected: it would match the framework most closely, but it has more services to set up and connect than Supabase and Netlify do.
-* **Hosting on Vercel.** Rejected: fill in Cess's reason. The cost of this choice is the `proxy.ts` risk above, because Vercel makes Next.js and supports new versions first.
+* **Hosting on Vercel.** Rejected: Cess's other projects already run on Netlify, so there was no new account or hosting to set up. The cost of this choice is the `proxy.ts` risk above, because Vercel makes Next.js and supports new versions first.
 * **A separate backend service.** Rejected: a second thing to deploy adds nothing for one app with 14 actions.
 * **Counting limits in memory.** Rejected: Netlify can run several copies of the app, and each would keep its own count.
 * **Separate tables for memories and stamps.** Rejected: each finished quest has at most one of each, so separate tables would add work and no new information.
