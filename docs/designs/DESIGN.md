@@ -14,7 +14,7 @@ Welcome -> Sign up -> Today -> Deck -> Someday list -> Finish -> Journal
                        +--------------------------------------------+
 ```
 
-Signed-in pages share a menu with the wordmark, Today, Someday list, Journal and Sign out.
+Signed-in pages share a menu with the wordmark, Today, Someday list, Journal and Sign out. On a phone, the three page links sit in a bar at the bottom of the screen, where a thumb can reach them.
 
 * Signing up or signing in leads to Today. So does opening `/` while signed in.
 * Opening a private page while signed out leads to Sign in.
@@ -43,15 +43,20 @@ This page introduces Cess and says why Sidequest exists.
 ### Today (`/today`)
 
 * Question: **What do you want more of in your life?** One text box, 200 characters, with the hint "I want to..."
-* **How long have you got?** Three buttons: an hour, an afternoon, a day.
+* Under the box, "Or start with one of these:" and six sample answers. Pressing one fills the box, and the person can still change it. The samples: See my friends more, Feel less like my job, Get outside, Make something with my hands, Try food I've never had, Surprise me.
+* **How long have you got?** Three buttons: an hour, an afternoon, a day. An hour is already chosen.
 * Main button: **Deal my cards**
 * If the person already has a deck with cards: a link, **Back to your last cards**. It never says how many are left.
 * Below it, one two-minute quest under the heading "Got two minutes?" with the button **I did it**.
 
 ### Deck (`/deck/[id]`)
 
-* Five face-down cards. On a wide screen they sit in a row. On a phone they stack in one column.
-* A revealed card shows its type, title, instructions, time, cost and first step, with **Save** and **Swap**.
+* Heading: **A quest deck made for you**
+* A hand of five face-down cards. On a wide screen they fan out in a row. On a phone they sit in rows of three and two.
+* Before any card is turned over: "Tap a card to discover your next experience."
+* A revealed card shows the brand book's art for its type. On a wide screen its title is printed under it.
+* Turning a card over opens its quest below the hand, with its type, title, instructions, time, cost and first step, and the buttons **Save to the someday list** and **Swap**. Pressing another open card shows that quest instead. One quest is open at a time, so its text has room.
+* After saving, the button says "Saved" beside a link to the Someday list.
 * Under a deck with at least one Gemini card: "Written for you by Gemini". Every prepared card is marked "From our own collection". A deck whose result is `prepared` also shows the line that says why. If it has no reason, use the "Gemini is turned off" line.
 * Link at the end: **Deal again**, which returns to Today.
 
@@ -72,7 +77,7 @@ This page introduces Cess and says why Sidequest exists.
 |---|---|---|---|
 | Reveal | Deck | The card turns over | No |
 | Swap | Deck, revealed and unsaved cards | A prepared card of the same type | No |
-| Save | Deck, revealed cards | The button changes to "Saved" | Yes, with Let it go |
+| Save | Deck, revealed cards | The button changes to "Saved", with a link to the Someday list | Yes, with Let it go |
 | Edit | Someday list | Title and instructions become editable | Yes, by editing again |
 | Let it go | Someday list | The card leaves the list | Yes, by saving it again, while its deck is still the latest one |
 | I did it | Someday list, Today | The memory box, then the stamp | No |
@@ -98,6 +103,7 @@ Swap disappears after one use, and when no prepared card fits.
 | Password too short | "Please use at least 8 characters for your password." |
 | Wrong email or password | "That email and password don't match. Try again." |
 | Deck or quest not found | "We couldn't find that." with a link to Today |
+| Title or instructions left empty while editing | "A quest needs a title and instructions." |
 | Anything else | "That didn't work. Please try again." |
 
 Text boxes stop at their limit, so the person never sees a "too long" message.
@@ -115,15 +121,16 @@ If the two-minute quest is left out, the empty journal says: "Finish a quest to 
 | Guava | #FF8E88 | Connection cards |
 | Lilac | #C4AEF1 | Rediscovery cards |
 
-Text on Forest is Paper. Text everywhere else is Forest, which has at least 5.2:1 contrast on the four light card colours. The app has one light theme.
+An open quest sits on a pale version of its type's colour: pale sage #D3E4C8, pale honey #FCE0A0, pale guava #FFCBC3 or pale lilac #E6DCFA. An open Expedition sits on Forest.
 
-A card's border and the strip with its type are in the type's colour. The rest of its face is Paper.
+Text on Forest is Paper. Text everywhere else is Forest, which has at least 5.2:1 contrast on the four light card colours. The app has one light theme.
 
 ### Type
 
 * Headings and card titles: Fraunces, medium italic
 * Body text, labels and buttons: DM Sans
 * Body text is never smaller than 16px.
+* Letter spacing, from the brand book: headings -3%, smaller headings -2%, body and buttons -1.5%
 
 ### Card types
 
@@ -137,9 +144,17 @@ A card's border and the strip with its type are in the type's colour. The rest o
 
 ### Artwork
 
-The app needs an icon, the wordmark, a card back and one character for each card type.
+The app needs an icon, the wordmark, a card back, and a card front and character for each card type. Faint contour lines decorate the corner of a page.
 
 A stamp is a perforated square in the card type's colour. It shows the type's character, the type's name and the date the quest was done. It never says something like "Mountain climbed", which would be untrue for most quests.
+
+### Motion
+
+* **Dealing:** the cards shuffle while Gemini writes.
+* **Turning a card over:** it flips.
+* **Finishing a quest:** its stamp presses down in the journal.
+
+If the device asks for less motion, none of these play.
 
 ### Voice
 
@@ -147,8 +162,8 @@ Curious and encouraging, with short sentences. Say what the person did, such as 
 
 ## Accessibility and layout
 
-* Cards are real buttons. A keyboard can reveal, swap and save. The focus ring is Forest with a Paper gap, so it shows on Forest too.
-* A face-down card is announced as "Card 1 of 5, face down". When it turns over, a screen reader hears its type and title.
+* Cards are real buttons. A keyboard can reveal, open, swap and save. Buttons and links are at least 44px tall. The focus ring is Forest with a Paper gap, so it shows on Forest too.
+* A face-down card is announced as "Card 1 of 5, face down". When it turns over, focus moves to the open quest, and a screen reader hears its type and title.
 * Colour never carries meaning alone. Every card prints its type.
 * If the device asks for less motion, cards and stamps change without animation.
 * Every screen works at 375px and 1280px wide.
