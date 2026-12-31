@@ -130,4 +130,24 @@
     outline: 2px solid var(--color-forest);
     outline-offset: 3px;
   }
+
+  /* The first mask layer punches a row of holes along the edges. The second
+     keeps the middle solid. */
+  .stamp {
+    --hole: 5px;
+    display: flex;
+    width: 11rem;
+    height: 11rem;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1.1rem;
+    mask:
+      radial-gradient(var(--hole), transparent 98%, black) round
+        calc(-1.5 * var(--hole)) calc(-1.5 * var(--hole)) /
+        calc(3 * var(--hole)) calc(3 * var(--hole)),
+      linear-gradient(black 0 0) no-repeat 50% /
+        calc(100% - 2 * var(--hole)) calc(100% - 2 * var(--hole));
+  }
 }
