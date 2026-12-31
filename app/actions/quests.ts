@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { fillDeck, pickSwap } from "@/lib/deck";
+import { TWO_MINUTE_QUEST } from "@/lib/prepared-cards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { needsSupport } from "@/lib/support";
 import { TIME_CHOICES, type ActionResult, type CardType } from "@/lib/types";
@@ -29,6 +30,11 @@ const dealSchema = z.object({
 });
 
 const questIdSchema = z.uuid();
+
+const memorySchema = z
+  .string()
+  .transform((text) => text.replaceAll("\r\n", "\n").trim())
+  .pipe(z.string().max(500));
 
 export async function dealDeck(
   _previous: ActionResult,
@@ -151,6 +157,87 @@ export async function saveCard(questId: string): Promise<ActionResult> {
     .select("id");
 
   return finishUpdate("saveCard", data, error);
+}
+
+export async function letGo(questId: string): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  if (!questIdSchema.safeParse(questId).success) return NOT_FOUND;
+
+  const { data, error } = await supabase
+    .from("quests")
+    .update({ state: "revealed" })
+    .eq("id", questId)
+    .eq("owner_id", userId)
+    .eq("state", "saved")
+    .select("id");
+
+  return finishUpdate("letGo", data, error);
+}
+
+export async function finishQuest(
+  questId: string,
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  if (!questIdSchema.safeParse(questId).success) return NOT_FOUND;
+  const memory = readMemory(formData);
+  if (!memory.success) return SOMETHING_ELSE;
+
+  // Only a saved quest can be finished, so a double press can't erase a memory.
+  const { data, error } = await supabase
+    .from("quests")
+    .update({
+      state: "done",
+      done_at: new Date().toISOString(),
+      memory: memory.data || null,
+    })
+    .eq("id", questId)
+    .eq("owner_id", userId)
+    .eq("state", "saved")
+    .select("id");
+
+  if (error) {
+    console.error("finishQuest failed:", error.code);
+    return SOMETHING_ELSE;
+  }
+  if (!data.length) return NOT_FOUND;
+
+  redirect("/journal");
+}
+
+export async function finishTwoMinuteQuest(
+  _previous: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { userId } = await requireUser();
+  const memory = readMemory(formData);
+  if (!memory.success) return SOMETHING_ELSE;
+
+  const { error } = await createAdminClient()
+    .from("quests")
+    .insert({
+      ...TWO_MINUTE_QUEST,
+      owner_id: userId,
+      source: "prepared",
+      state: "done",
+      done_at: new Date().toISOString(),
+      memory: memory.data || null,
+    });
+
+  if (error) {
+    console.error("finishTwoMinuteQuest failed:", error.code);
+    return SOMETHING_ELSE;
+  }
+
+  redirect("/journal");
+}
+
+// "Skip and stamp it" leaves the memory out, even if something was typed.
+function readMemory(formData: FormData) {
+  return memorySchema.safeParse(
+    formData.has("skip") ? "" : formData.get("memory"),
+  );
 }
 
 // Each update names the state it expects. If no row changed, the quest is
