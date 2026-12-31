@@ -40,7 +40,7 @@ The times below assume all of these are in place.
 
 * **Minute 46:** if phase 2 is not nearly done, leave out the two-minute quest from phase 3. Use the replacement text for the empty journal in [DESIGN.md](DESIGN.md).
 * **Minute 51:** if phase 2 is still not done, leave out Swap too. List anything left out in the README, and remove its line about swapped cards if Swap is gone.
-* **Minute 91:** if the phase 5 check has not passed, turn Gemini off. Delete `GEMINI_API_KEY` in Netlify, change the sign-up line as DESIGN says, and correct the README.
+* **Minute 91:** if the phase 5 check has not passed, turn Gemini off. Delete `GEMINI_API_KEY` in Netlify and correct the README.
 * **Minute 100:** start phase 7, whatever state phase 6 is in. Discard phase 6 work that is not finished. Add no features after this.
 * **Minute 115:** last push, so that the deploy finishes in time.
 * **Minute 120:** stop. After this, do not commit, deploy, or change a Supabase, Netlify or Gemini setting.
