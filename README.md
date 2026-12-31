@@ -1,17 +1,34 @@
-# Sidequest
+# sidequest. ✧
 
-Life is happening outside your to-do list.
+Life beyond your career.
 
-Sidequest deals you five small adventures based on what you want more of in your life. Save the ones that make you curious, do one, and get a passport stamp.
+An AI-powered adventure journal for curious people who want to experience more of life, one little sidequest at a time.
 
 * **Live app:** https://sidequest-2027.netlify.app
 * **Built with:** TypeScript, Next.js, Supabase, Gemini and Netlify
 
+Sidequest helps people discover, plan, and remember meaningful experiences outside of work.
+
+Instead of asking, "What do I need to accomplish today?", it asks:
+
+Who do you want to become, and what's one little adventure that could bring you closer?
+
+Tell the Questmaker what you're curious about, and receive a personalized collection of actionable quests that fit your interests, time, budget, and energy.
+
 ## Why I made this
 
-I'm Cess. I build startups, and I also climb mountains, try to identify birds at the park and pick up new hobbies. I've become very good at being intentional about my career, but I also want to be intentional about actually living.
+Hi, I'm Cess, a Computer Science graduate, startup founder, and a self-proclaimed sidequest-maxxing girly. If you follow me on social media, you probably already know me for my little adventures.
 
-It's for people like me: busy, curious, and too tired after work to plan something. The usual tools can make that worse. A to-do app turns free time into more tasks, and a habit app gives you a streak to lose. So Sidequest has no streaks, no points and no count of what you haven't done.
+Some days I'm building products. Other days I'm climbing mountains, trying to identify birds at Ninoy Aquino Parks and Wildlife Center, discovering new food, exploring hobbies, or spending time with the people I love.
+
+I've climbed Mt. Mariglem, Mt. Batulao, and Mt. Kapipiglatan. I'm curious about golf, Spanish, museums, swimming, and countless other things I haven't yet experienced.
+
+I've spent years being intentional about my career. I want to be just as intentional about living.
+
+I created Sidequest to help people turn vague aspirations into tangible experiences, without making their personal lives feel like another productivity project.
+
+From one sidequest-maxxing girly to another,
+Cess ♡
 
 ## Try it in three minutes
 
