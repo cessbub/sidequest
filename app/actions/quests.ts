@@ -4,11 +4,18 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { fillDeck, pickSwap } from "@/lib/deck";
+import { brokenRule, fillDeck, limitReached, pickSwap } from "@/lib/deck";
+import { GEMINI_MODEL, writeDeck } from "@/lib/gemini";
 import { TWO_MINUTE_QUEST } from "@/lib/prepared-cards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { needsSupport } from "@/lib/support";
-import { TIME_CHOICES, type ActionResult, type CardType } from "@/lib/types";
+import {
+  TIME_CHOICES,
+  type ActionResult,
+  type Card,
+  type CardType,
+  type DeckReason,
+} from "@/lib/types";
 
 const SOMETHING_ELSE = { message: "That didn't work. Please try again." };
 const NOT_FOUND = {
@@ -53,10 +60,12 @@ export async function dealDeck(
     return { message: "", support: true };
   }
 
+  // Without a key, every deck is prepared and no limit applies.
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   const admin = createAdminClient();
   const { data: deck, error: deckError } = await admin
     .from("decks")
-    .insert({ owner_id: userId, time_minutes: time, used_gemini: false })
+    .insert({ owner_id: userId, time_minutes: time, used_gemini: hasGemini })
     .select("id")
     .single();
   if (deckError) {
@@ -64,21 +73,61 @@ export async function dealDeck(
     return SOMETHING_ELSE;
   }
 
-  const cards = fillDeck(time).map((card) => ({
-    ...card,
-    owner_id: userId,
-    deck_id: deck.id,
-  }));
-  const { error: questsError } = await admin.from("quests").insert(cards);
+  let written: Partial<Record<CardType, Card>> = {};
+  let details: DeckDetails = {};
+
+  if (hasGemini) {
+    // This deck is already recorded, so two quick requests can't both slip
+    // under a limit.
+    const counts = await countDecksToday(admin, userId);
+    if (!counts) return SOMETHING_ELSE;
+
+    const limit = limitReached(counts.person, counts.app);
+    if (limit) {
+      details = { used_gemini: false, reason: limit };
+    } else {
+      const reply = await writeDeck(answer, time);
+
+      // The deck keeps the result "none", which doesn't say why.
+      if (reply.outcome === "support") return { message: "", support: true };
+
+      if (reply.outcome === "cards") {
+        written = reply.cards;
+      } else {
+        console.error(`Gemini failed for deck ${deck.id}: ${reply.outcome}`);
+      }
+      details = {
+        model: GEMINI_MODEL,
+        duration_ms: reply.durationMs,
+        input_tokens: reply.inputTokens,
+        output_tokens: reply.outputTokens,
+      };
+    }
+  }
+
+  for (const [type, card] of Object.entries(written)) {
+    const rule = brokenRule(type as CardType, card, time);
+    if (rule) console.warn(`Rejected ${type} card in deck ${deck.id}: ${rule}`);
+  }
+
+  const cards = fillDeck(time, written);
+  const { error: questsError } = await admin
+    .from("quests")
+    .insert(
+      cards.map((card) => ({ ...card, owner_id: userId, deck_id: deck.id })),
+    );
   if (questsError) {
     console.error("dealDeck could not save its cards:", questsError.code);
     return SOMETHING_ELSE;
   }
 
+  const hasGeminiCard = cards.some((card) => card.source === "gemini");
+  if (details.model && !hasGeminiCard) details.reason = "failed";
+
   // Set last, so a deck only counts as dealt once its cards are saved.
   const { error: resultError } = await admin
     .from("decks")
-    .update({ result: "prepared" })
+    .update({ ...details, result: hasGeminiCard ? "gemini" : "prepared" })
     .eq("id", deck.id);
   if (resultError) {
     console.error("dealDeck could not set the result:", resultError.code);
@@ -86,6 +135,40 @@ export async function dealDeck(
   }
 
   redirect(`/deck/${deck.id}`);
+}
+
+type DeckDetails = {
+  used_gemini?: boolean;
+  reason?: DeckReason;
+  model?: string;
+  duration_ms?: number;
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+};
+
+// Decks that used Gemini since midnight UTC, for this person and for everyone.
+async function countDecksToday(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string,
+) {
+  const midnight = new Date();
+  midnight.setUTCHours(0, 0, 0, 0);
+  const today = () =>
+    admin
+      .from("decks")
+      .select("id", { count: "exact", head: true })
+      .eq("used_gemini", true)
+      .gte("created_at", midnight.toISOString());
+
+  const [person, app] = await Promise.all([
+    today().eq("owner_id", userId),
+    today(),
+  ]);
+  if (person.count === null || app.count === null) {
+    console.error("dealDeck could not count today's decks");
+    return null;
+  }
+  return { person: person.count, app: app.count };
 }
 
 export async function revealCard(questId: string): Promise<ActionResult> {

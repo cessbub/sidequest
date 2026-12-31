@@ -85,3 +85,20 @@ test("7. limits allow the 10th and 200th deck, and report the personal one first
   expect(limitReached(10, 201)).toBe("app_limit");
   expect(limitReached(11, 201)).toBe("person_limit");
 });
+
+test("8. a deck with one unusable Gemini card keeps the other four", () => {
+  const deck = fillDeck(60, {
+    seed: goodCard,
+    expedition: { ...goodCard, minutes: 480 },
+    rediscovery: { ...goodCard, title: "" },
+    connection: goodCard,
+    wildcard: goodCard,
+  });
+  expect(deck.map((card) => card.source)).toEqual([
+    "gemini",
+    "gemini",
+    "prepared",
+    "gemini",
+    "gemini",
+  ]);
+});

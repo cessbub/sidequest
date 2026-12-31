@@ -42,7 +42,7 @@ export function CardFace({
           height={120}
           className="h-28 w-auto self-center object-contain"
         />
-        <h2 id={`${id}-title`} className="text-2xl break-words">
+        <h2 id={`${id}-title`} className="text-[1.375rem] break-words hyphens-auto">
           {card.title}
         </h2>
         <p className="break-words">{card.instructions}</p>
