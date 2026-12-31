@@ -67,7 +67,7 @@ These are the requirements.
 
 ### S1. Make an account
 
-* **Given** a visitor, **when** they enter an email and password, **then** they are signed in and see Today without waiting for an email.
+* **Given** a visitor, **when** they enter an email and password, **then** they are signed in and see Cess's letter without waiting for an email.
 * **Given** a signed-in person, **when** they sign out and sign back in, **then** their quests are still there.
 * **Given** an email that already has an account, **when** someone signs up with it, **then** the page tells them to sign in instead.
 
@@ -98,7 +98,8 @@ These are the requirements.
 
 ### S6. Meet Cess
 
-* **Given** a visitor who has not signed in, **when** they open the site, **then** they see Cess's first name, one quote and three real entries from Cess's life. They cannot deal cards.
+* **Given** a visitor who has not signed in, **when** they open the site, **then** they see what Sidequest does, Cess's first name, one quote and three real entries from Cess's life. They can turn over five sample cards, but not deal their own.
+* **Given** someone who has just made an account, **when** they get in, **then** they read a letter from Cess about why Sidequest exists, and can skip it.
 
 ## What makes a card good
 

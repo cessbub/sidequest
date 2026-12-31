@@ -13,14 +13,20 @@ export function SomedayCard({
   id,
   type,
   card,
+  onLetGo,
 }: {
   id: string;
   type: CardType;
   card: Card;
+  onLetGo: () => void;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [result, letItGo, isPending] = useActionState(
-    () => tryAction(() => letGo(id)),
+    async () => {
+      const failure = await tryAction(() => letGo(id));
+      if (!failure) onLetGo();
+      return failure;
+    },
     null,
   );
 

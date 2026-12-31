@@ -1,19 +1,19 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { requestReset } from "@/app/actions/auth";
 import { ActionMessage } from "@/components/action-message";
 import { CheckEmail } from "@/components/check-email";
 import { EmailField } from "@/components/email-field";
-import { tryAction } from "@/lib/try-action";
-import type { ActionResult } from "@/lib/types";
+import { SubmitButton } from "@/components/submit-button";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function ForgotForm({ notice }: { notice: string | null }) {
   const [email, setEmail] = useState("");
   const [isWaiting, setIsWaiting] = useState(false);
-  const [result, formAction, isPending] = useActionState(
-    async (previous: ActionResult, formData: FormData) => {
-      const next = await tryAction(() => requestReset(previous, formData));
+  const form = useFormAction(
+    async (previous, formData) => {
+      const next = await requestReset(previous, formData);
       setIsWaiting(Boolean(next?.checkEmail));
       return next?.checkEmail ? null : next;
     },
@@ -38,13 +38,24 @@ export function ForgotForm({ notice }: { notice: string | null }) {
   }
 
   return (
-    <form action={formAction} noValidate className="mt-8 space-y-5">
+    <form action={form.run} noValidate className="mt-8 space-y-5">
       <p>Enter your email, and we&apos;ll send you a link to choose a new one.</p>
-      <EmailField value={email} onChange={setEmail} />
-      <ActionMessage result={result} />
-      <button type="submit" disabled={isPending} className="button">
-        {isPending ? "Sending..." : "Send the link"}
-      </button>
+      <EmailField
+        value={email}
+        onChange={(value) => {
+          setEmail(value);
+          form.onEdit();
+        }}
+        error={form.errorFor("email")}
+      />
+      <ActionMessage result={form.formError} />
+      <SubmitButton
+        isPending={form.isPending}
+        pendingLabel="Sending..."
+        className="button w-full sm:w-auto"
+      >
+        Send the link
+      </SubmitButton>
     </form>
   );
 }

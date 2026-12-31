@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "@/app/actions/auth";
+import { BookIcon, BookmarkIcon, StarIcon } from "@/components/icons";
 
 const links = [
-  { href: "/today", label: "Today" },
-  { href: "/someday", label: "Someday list" },
-  { href: "/journal", label: "Journal" },
+  { href: "/today", label: "Today", Icon: StarIcon },
+  { href: "/someday", label: "Someday list", Icon: BookmarkIcon },
+  { href: "/journal", label: "Journal", Icon: BookIcon },
 ];
 
 export function Nav({ current }: { current?: string }) {
@@ -22,13 +23,16 @@ export function Nav({ current }: { current?: string }) {
       </Link>
       {/* On a phone the links move to a bar at the bottom of the screen. */}
       <nav className="bottom-bar flex items-center sm:gap-x-7">
-        {links.map(({ href, label }) => (
+        {links.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
             aria-current={href === current ? "page" : undefined}
-            className="inline-flex min-h-11 items-center justify-center px-2 underline-offset-[0.35em] hover:underline aria-[current=page]:font-bold aria-[current=page]:underline aria-[current=page]:decoration-2 max-sm:min-h-14 max-sm:flex-1"
+            className="nav-link"
           >
+            <span className="nav-icon">
+              <Icon />
+            </span>
             {label}
           </Link>
         ))}

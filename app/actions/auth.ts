@@ -44,7 +44,8 @@ export async function signUp(
 ): Promise<ActionResult> {
   const input = signUpSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) {
-    return { message: input.error.issues[0].message };
+    const { message, path } = input.error.issues[0];
+    return { message, field: String(path[0]) };
   }
 
   const { email, password } = input.data;
@@ -59,11 +60,12 @@ export async function signUp(
     if (error.code === "user_already_exists" || error.code === "email_exists") {
       return {
         message: "That email already has an account.",
+        field: "email",
         link: { href: "/sign-in", label: "Sign in instead." },
       };
     }
     if (error.code === "email_address_invalid") {
-      return { message: CHECK_EMAIL };
+      return { message: CHECK_EMAIL, field: "email" };
     }
     if (error.code === "over_email_send_rate_limit") {
       return { message: TOO_MANY_EMAILS };
@@ -77,7 +79,7 @@ export async function signUp(
   // this page to find out who has one.
   if (!data.session) return CHECK_INBOX;
 
-  redirect("/today");
+  redirect("/hello");
 }
 
 export async function signIn(
@@ -109,7 +111,7 @@ export async function signIn(
 
 export async function resendConfirmation(email: string): Promise<ActionResult> {
   const input = emailSchema.safeParse(email);
-  if (!input.success) return { message: CHECK_EMAIL };
+  if (!input.success) return { message: CHECK_EMAIL, field: "email" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
@@ -125,7 +127,7 @@ export async function requestReset(
   formData: FormData,
 ): Promise<ActionResult> {
   const input = emailSchema.safeParse(formData.get("email"));
-  if (!input.success) return { message: CHECK_EMAIL };
+  if (!input.success) return { message: CHECK_EMAIL, field: "email" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(input.data, {
@@ -154,12 +156,18 @@ export async function resetPassword(
   // The link in the email has already signed the person in.
   const { supabase } = await requireUser();
   const input = newPasswordSchema.safeParse(formData.get("password"));
-  if (!input.success) return { message: input.error.issues[0].message };
+  if (!input.success) {
+    return { message: input.error.issues[0].message, field: "password" };
+  }
 
   const { error } = await supabase.auth.updateUser({ password: input.data });
   if (error) {
-    if (error.code === "same_password") return { message: SAME_PASSWORD };
-    if (error.code === "weak_password") return { message: SHORT_PASSWORD };
+    if (error.code === "same_password") {
+      return { message: SAME_PASSWORD, field: "password" };
+    }
+    if (error.code === "weak_password") {
+      return { message: SHORT_PASSWORD, field: "password" };
+    }
     console.error("resetPassword failed:", error.code);
     return { message: SOMETHING_ELSE };
   }

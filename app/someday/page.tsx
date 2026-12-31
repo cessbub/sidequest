@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyPage } from "@/components/empty-page";
 import { Nav } from "@/components/nav";
-import { SomedayCard } from "@/components/someday-card";
+import { SomedayList, type SavedQuest } from "@/components/someday-list";
 import { requireUser } from "@/lib/auth";
-import type { Card, CardType } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Someday list | Sidequest" };
-
-type SavedQuest = Card & { id: string; type: CardType };
 
 export default async function SomedayPage() {
   const { supabase, userId } = await requireUser();
@@ -38,20 +36,14 @@ export default async function SomedayPage() {
           <p className="mt-6">That didn&apos;t work. Please try again.</p>
         )}
         {quests?.length === 0 && (
-          <div className="arrive mt-6 space-y-6">
-            <p>Nothing here yet. Save any card that makes you curious.</p>
-            <Link href="/today" className="button">
-              Deal my cards
-            </Link>
-          </div>
+          <EmptyPage
+            art="/worlds/quiet.png"
+            message="Nothing here yet. Save any card that makes you curious."
+            href="/today"
+            action="Deal my cards"
+          />
         )}
-        <ul className="mt-8 max-w-4xl space-y-6">
-          {quests?.map(({ id, type, ...card }) => (
-            <li key={id}>
-              <SomedayCard id={id} type={type} card={card} />
-            </li>
-          ))}
-        </ul>
+        {quests && <SomedayList quests={quests} />}
       </main>
     </>
   );

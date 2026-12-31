@@ -2,6 +2,7 @@
 
 import { type ReactNode, useActionState, useEffect, useRef } from "react";
 import { ActionMessage } from "@/components/action-message";
+import { SubmitButton } from "@/components/submit-button";
 import { tryAction } from "@/lib/try-action";
 import type { ActionResult } from "@/lib/types";
 
@@ -39,9 +40,9 @@ export function CheckEmail({
         action={sendAgain}
         className="flex flex-wrap items-center gap-x-6 gap-y-2"
       >
-        <button type="submit" disabled={isSending} className="button">
-          {isSending ? "Sending..." : "Send it again"}
-        </button>
+        <SubmitButton isPending={isSending} pendingLabel="Sending...">
+          Send it again
+        </SubmitButton>
         <button type="button" onClick={onBack} className="text-link">
           Use a different email
         </button>

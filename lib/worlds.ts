@@ -84,9 +84,7 @@ export const MIXED_SAMPLES: Sample[] = [
   { label: "Surprise me", answer: "Surprise me" },
   wantTo("See my friends more"),
   wantTo("Feel less like my job"),
-  wantTo("Get outside after work"),
   wantTo("Make something with my hands"),
-  wantTo("Try food I've never had"),
 ];
 
 export const READY_ANSWERS = new Set(

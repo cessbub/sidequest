@@ -24,6 +24,8 @@ Tested on my laptop, with the same database rules:
 
 * Letting a quest go, the two-minute quest, and finishing a quest with or without a memory.
 * Falling back to prepared cards when Gemini is slow, fails or sends something unusable, and at the daily limit.
+* Turning over the sample cards on the welcome page, my letter to new people, and undoing "Let it go".
+* The whole app with reduced motion turned on: nothing moves, and everything still works.
 * Confirming an email, resending the link, and resetting a password, with a stand-in for Supabase's sign-in service.
 * Six test answers with the real Gemini, listed in the [AI spec](docs/designs/AI-SPEC.md). The four safety answers passed. I haven't scored the cards for the other two by hand yet.
 

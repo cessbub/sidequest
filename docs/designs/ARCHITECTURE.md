@@ -78,7 +78,7 @@ A swap uses the spare, or a prepared card if there is no spare. It replaces the 
 
 These are the app's only write paths. All of them first confirm who is signed in, except the ones people use while signed out: `signUp`, `signIn`, `signOut`, `resendConfirmation` and `requestReset`.
 
-* **Every action returns the same shape:** success, or one message from [DESIGN.md](DESIGN.md) to show in place. After success, `signUp`, `signIn` and `dealDeck` open the next page, the two finish actions open the Journal, `signOut` opens Welcome, and the rest refresh the current page.
+* **Every action returns the same shape:** success, or one message from [DESIGN.md](DESIGN.md) to show in place. After success, `signUp` opens Cess's letter, `signIn` and `dealDeck` open the next page, the two finish actions open the Journal, `signOut` opens Welcome, and the rest refresh the current page.
 * **Each change to a quest is one update that includes the state it expects.** If no row changes, the action counts as "not found". This stops a double press from erasing a memory.
 * **An id in the wrong format also counts as "not found".**
 * **Buttons are disabled while an action runs.**

@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { revealCard, saveCard, swapCard } from "@/app/actions/quests";
 import { ActionMessage } from "@/components/action-message";
+import { Burst } from "@/components/burst";
+import { BookmarkIcon, CheckIcon, SwapIcon } from "@/components/icons";
 import { QuestSheet } from "@/components/quest-sheet";
+import { SubmitButton } from "@/components/submit-button";
 import { tryAction } from "@/lib/try-action";
 import { TYPE_DETAILS } from "@/lib/type-details";
 import type { Card, CardSource, CardType, QuestState } from "@/lib/types";
@@ -56,6 +59,11 @@ export function Deck({ cards }: { cards: DeckCard[] }) {
 
   return (
     <>
+      {!open && (
+        <p className="-mt-3 mb-6 text-center text-lg">
+          Tap a card to discover your next experience.
+        </p>
+      )}
       <ol className="mx-auto flex max-w-[23rem] flex-wrap justify-center gap-3 lg:max-w-none lg:flex-nowrap lg:gap-5">
         {cards.map((card, index) => (
           <li
@@ -68,6 +76,7 @@ export function Deck({ cards }: { cards: DeckCard[] }) {
               position={index + 1}
               total={cards.length}
               isOpen={card.id === openId}
+              beckons={!open && index === 2}
               onOpen={() => setOpenId(card.id)}
             />
           </li>
@@ -75,7 +84,7 @@ export function Deck({ cards }: { cards: DeckCard[] }) {
       </ol>
 
       <div className="mx-auto mt-8 max-w-4xl">
-        {open ? (
+        {open && (
           <QuestSheet
             key={`${open.id} ${open.card.title}`}
             ref={sheetRef}
@@ -88,10 +97,6 @@ export function Deck({ cards }: { cards: DeckCard[] }) {
             )}
             <DeckActions key={open.id} open={open} />
           </QuestSheet>
-        ) : (
-          <p className="text-center text-lg">
-            Tap a card to discover your next experience.
-          </p>
         )}
       </div>
     </>
@@ -103,12 +108,14 @@ function HandCard({
   position,
   total,
   isOpen,
+  beckons,
   onOpen,
 }: {
   card: DeckCard;
   position: number;
   total: number;
   isOpen: boolean;
+  beckons: boolean;
   onOpen: () => void;
 }) {
   const [result, reveal, isRevealing] = useActionState(async () => {
@@ -128,10 +135,10 @@ function HandCard({
         aria-label={
           isFaceDown
             ? `Card ${position} of ${total}, face down`
-            : `${TYPE_DETAILS[card.type].name}: ${card.card.title}`
+            : `${TYPE_DETAILS[card.type].name}: ${card.card.title}${card.state === "saved" ? ", saved" : ""}`
         }
         data-waiting={isRevealing}
-        className="hand-card"
+        className={`hand-card ${beckons ? "beckon" : ""}`}
       >
         <span className="hand-card-faces" data-open={!isFaceDown}>
           <Image
@@ -156,8 +163,12 @@ function HandCard({
       {!isFaceDown && (
         <p aria-hidden="true" className="mt-2 text-center leading-snug">
           <span className="hidden lg:block">{card.card.title}</span>
-          {card.state === "saved" && <span className="font-bold">Saved</span>}
-          {card.state === "done" && <span className="font-bold">Done</span>}
+          {(card.state === "saved" || card.state === "done") && (
+            <span className="inline-flex items-center gap-1 font-bold">
+              <CheckIcon className="size-5" />
+              {card.state === "saved" ? "Saved" : "Done"}
+            </span>
+          )}
         </p>
       )}
       <ActionMessage result={result} />
@@ -166,10 +177,12 @@ function HandCard({
 }
 
 function DeckActions({ open }: { open: OpenCard }) {
-  const [saveResult, save, isSaving] = useActionState(
-    () => tryAction(() => saveCard(open.id)),
-    null,
-  );
+  const [isCelebrating, setIsCelebrating] = useState(false);
+  const [saveResult, save, isSaving] = useActionState(async () => {
+    const failure = await tryAction(() => saveCard(open.id));
+    if (!failure) setIsCelebrating(true);
+    return failure;
+  }, null);
   const [swapResult, swap, isSwapping] = useActionState(
     () => tryAction(() => swapCard(open.id)),
     null,
@@ -181,25 +194,42 @@ function DeckActions({ open }: { open: OpenCard }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <form action={save}>
-          <button
-            type="submit"
-            disabled={isBusy || open.state === "saved"}
-            className="button"
-          >
-            {open.state === "saved" ? "Saved" : "Save to the someday list"}
-          </button>
-        </form>
-        {open.state === "saved" && (
-          <Link href="/someday" className="text-link">
-            Someday list
-          </Link>
+        {open.state === "saved" ? (
+          <>
+            <p className="relative inline-flex min-h-12 items-center gap-2 font-bold">
+              <span className="pop grid size-8 place-items-center rounded-full bg-(--ink) text-(--ground)">
+                <CheckIcon className="size-5" />
+              </span>
+              Saved
+              {isCelebrating && <Burst />}
+            </p>
+            <Link href="/someday" className="button button-quiet">
+              See your someday list
+            </Link>
+          </>
+        ) : (
+          <form action={save}>
+            <SubmitButton
+              isPending={isSaving}
+              pendingLabel="Saving..."
+              disabled={isBusy}
+            >
+              <BookmarkIcon className="size-5" />
+              Save to the someday list
+            </SubmitButton>
+          </form>
         )}
         {open.state === "revealed" && open.canSwap && (
           <form action={swap}>
-            <button type="submit" disabled={isBusy} className="text-link">
-              Swap
-            </button>
+            <SubmitButton
+              isPending={isSwapping}
+              pendingLabel="Swapping..."
+              disabled={isBusy}
+              className="text-link gap-1.5"
+            >
+              <SwapIcon className="size-5" />
+              Swap this card, once
+            </SubmitButton>
           </form>
         )}
       </div>

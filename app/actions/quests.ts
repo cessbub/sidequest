@@ -64,7 +64,8 @@ export async function dealDeck(
 
   const input = dealSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) {
-    return { message: input.error.issues[0].message };
+    const { message, path } = input.error.issues[0];
+    return { message, field: String(path[0]) };
   }
   const { answer, time } = input.data;
 
@@ -271,8 +272,12 @@ export async function editQuest(
   if (!questIdSchema.safeParse(questId).success) return NOT_FOUND;
   const input = editSchema.safeParse(Object.fromEntries(formData));
   if (!input.success) {
-    const isEmpty = input.error.issues.some(({ message }) => message === NEEDS_TEXT);
-    return isEmpty ? { message: NEEDS_TEXT } : FAILED;
+    const empty = input.error.issues.find(
+      ({ message }) => message === NEEDS_TEXT,
+    );
+    return empty
+      ? { message: NEEDS_TEXT, field: String(empty.path[0]) }
+      : FAILED;
   }
 
   const { data, error } = await supabase

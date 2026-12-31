@@ -1,32 +1,36 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { resetPassword } from "@/app/actions/auth";
 import { ActionMessage } from "@/components/action-message";
 import { PasswordField } from "@/components/password-field";
-import { tryAction } from "@/lib/try-action";
-import type { ActionResult } from "@/lib/types";
+import { SubmitButton } from "@/components/submit-button";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function ResetForm() {
   const [password, setPassword] = useState("");
-  const [result, formAction, isPending] = useActionState(
-    (previous: ActionResult, formData: FormData) =>
-      tryAction(() => resetPassword(previous, formData)),
-    null,
-  );
+  const form = useFormAction(resetPassword);
 
   return (
-    <form action={formAction} noValidate className="mt-8 space-y-5">
+    <form action={form.run} noValidate className="mt-8 space-y-5">
       <PasswordField
         label="New password"
         isNew
         value={password}
-        onChange={setPassword}
+        onChange={(value) => {
+          setPassword(value);
+          form.onEdit();
+        }}
+        error={form.errorFor("password")}
       />
-      <ActionMessage result={result} />
-      <button type="submit" disabled={isPending} className="button">
-        {isPending ? "Saving..." : "Save new password"}
-      </button>
+      <ActionMessage result={form.formError} />
+      <SubmitButton
+        isPending={form.isPending}
+        pendingLabel="Saving..."
+        className="button w-full sm:w-auto"
+      >
+        Save new password
+      </SubmitButton>
     </form>
   );
 }

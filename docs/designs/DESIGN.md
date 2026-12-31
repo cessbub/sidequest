@@ -9,14 +9,14 @@ Sidequest is a field guide you'd keep in a backpack. It should feel like paper, 
 ## The main path
 
 ```text
-Welcome -> Sign up -> Today -> Deck -> Someday list -> Finish -> Journal
+Welcome -> Sign up -> Letter -> Today -> Deck -> Someday list -> Finish -> Journal
                        ^                                            |
                        +--------------------------------------------+
 ```
 
 Signed-in pages share a menu with the wordmark, Today, Someday list, Journal and Sign out. On a phone, the three page links sit in a bar at the bottom of the screen, where a thumb can reach them.
 
-* Signing up or signing in leads to Today. So does opening `/` while signed in.
+* Signing up leads to Cess's letter, then Today. Signing in leads to Today. So does opening `/` while signed in.
 * Opening a private page while signed out leads to Sign in.
 * The two-minute quest goes straight from Today to the Journal.
 * The support message appears on Today, in place of the form.
@@ -25,15 +25,25 @@ Signed-in pages share a menu with the wordmark, Today, Someday list, Journal and
 
 ### Welcome (`/`)
 
-This page introduces Cess and says why Sidequest exists.
+This page says what Sidequest does, lets people play with it, and introduces Cess.
 
 * Heading: **Life is happening outside your to-do list.**
+* Under it: "Sidequest deals you five small adventures based on what you want more of in your life."
+* Main button: **Start your first sidequest**. At the top right: **Sign in**.
+* A hand of five face-down sample cards, one of each type: "Tap a card to discover your next experience." A card flips and shows its quest below. These are the prepared cards from AI-SPEC, so nothing is dealt or saved.
 * Quote, signed "Cess": "I've become very good at being intentional about my career, but I also want to be intentional about actually living."
 * Three entries from Cess's own life. Each shows a card type's character, the text, and the word Done or Someday. They have no date or memory:
   * Done, Seed character: "Tried to name the birds at Ninoy Aquino Parks and Wildlife Center"
   * Done, Compass character: "Climbed Mt. Kapigpiglatan"
   * Someday, Lightning bolt character: "Learn golf"
-* Main button: **Start your first sidequest**. Second link: **Sign in**.
+
+### Cess's letter (`/hello`)
+
+People see this once, right after they make an account.
+
+* A letter in Cess's own words, on lined paper taped into a journal. The text is in `app/hello/page.tsx`. Do not change it without asking Cess.
+* Beside it, a scrapbook: Polaroids of mountains, a bird, a sketchbook and friends, and three passport stamps. It uses illustrations. A photo of Cess goes in only if Cess gives one, and never a made-up likeness.
+* Buttons that stay in view while reading: **Let's go on a sidequest** and **Skip for now**. Both lead to Today.
 
 ### Sign up and sign in (`/sign-up`, `/sign-in`)
 
@@ -41,7 +51,7 @@ This page introduces Cess and says why Sidequest exists.
 * The password box has a **Show** button that turns into **Hide**. Under a new password: "At least 8 characters".
 * Buttons: **Sign up** and **Sign in**. Links between them: "Already have an account? Sign in" and "New here? Sign up". Sign in also has "Forgot your password?".
 * If Supabase's Confirm Email is on, the form is replaced by **Check your email**: "Open the link we sent to finish setting up your account. It went to [email]. If it isn't there in a few minutes, look in your spam folder." Buttons: **Send it again** and **Use a different email**. Signing in before opening the link shows the same thing.
-* The link in the email signs the person in and opens Today.
+* The link in the email signs the person in and opens Cess's letter.
 
 ### Forgot and choose a new password (`/forgot-password`, `/reset-password`)
 
@@ -66,8 +76,8 @@ This page introduces Cess and says why Sidequest exists.
 * A hand of five face-down cards. On a wide screen they fan out in a row. On a phone they sit in rows of three and two.
 * Before any card is turned over: "Tap a card to discover your next experience."
 * A revealed card shows the brand book's art for its type. On a wide screen its title is printed under it.
-* Turning a card over opens its quest below the hand, with its type, title, instructions, time, cost and first step, and the buttons **Save to the someday list** and **Swap**. Pressing another open card shows that quest instead. One quest is open at a time, so its text has room.
-* After saving, the button says "Saved" beside a link to the Someday list.
+* Turning a card over opens its quest below the hand, with its type, title, instructions, time, cost and first step, and the buttons **Save to the someday list** and **Swap this card, once**. Pressing another open card shows that quest instead. One quest is open at a time, so its text has room.
+* The open card has an outline in the hand. After saving, a tick and "Saved" take the button's place, beside **See your someday list**.
 * Under a deck with at least one Gemini card: "Written for you by Gemini". Every prepared card is marked "From our own collection". A deck whose result is `prepared` also shows the line that says why. If it has no reason, use the "Gemini is turned off" line.
 * Link at the end: **Deal again**, which returns to Today.
 
@@ -88,10 +98,10 @@ This page introduces Cess and says why Sidequest exists.
 |---|---|---|---|
 | Reveal | Deck | The card turns over | No |
 | Swap | Deck, revealed and unsaved cards | Another card of the same type, which Gemini wrote for the same answer. If there isn't one, a prepared card | No |
-| Save | Deck, revealed cards | The button changes to "Saved", with a link to the Someday list | Yes, with Let it go |
+| Save | Deck, revealed cards | A tick and "Saved", with a link to the Someday list | Yes, with Let it go |
 | Edit | Someday list | Title and instructions become editable | Yes, by editing again |
-| Let it go | Someday list | The card leaves the list | Yes, by saving it again, while its deck is still the latest one |
-| I did it | Someday list, Today | The memory box, then the stamp | No |
+| Let it go | Someday list | The card leaves the list, with a message: You let go of "[title]". | Yes, with **Undo** in that message |
+| I did it | Someday list, Today | The memory box, then the stamp and "Stamped into your journal." | No |
 
 Swap disappears after one use, and when there is no other card to give.
 
@@ -124,7 +134,9 @@ Swap disappears after one use, and when there is no other card to give.
 | Title or instructions left empty while editing | "A quest needs a title and instructions." |
 | Anything else | "That didn't work. Please try again." |
 
-Text boxes stop at their limit, so the person never sees a "too long" message.
+Text boxes stop at their limit, so the person never sees a "too long" message. In the last fifth, the box says how many characters are left.
+
+A message about one field appears under that field, and focus goes there. It clears when the person starts to fix it. A button that is working says so, such as "Saving...", and shows a spinner.
 
 If the two-minute quest is left out, the empty journal says: "Finish a quest to earn your first stamp." It keeps the link to Today.
 
@@ -147,6 +159,7 @@ Text on Forest is Paper. Text everywhere else is Forest, which has at least 5.2:
 
 * Headings and card titles: Fraunces, medium italic
 * Body text, labels and buttons: DM Sans
+* Cess's letter only: Caveat, a handwriting font, for the greeting, the signature and the captions
 * Body text is never smaller than 16px.
 * Letter spacing, from the brand book: headings -3%, smaller headings -2%, body and buttons -1.5%
 
@@ -171,7 +184,9 @@ A stamp is a perforated square in the card type's colour. It shows the type's ch
 * **Changing page:** the new page's menu and heading appear at once, and its content settles in.
 * **Dealing:** the cards shuffle while Gemini writes, then land on the table one by one.
 * **Turning a card over:** it flips.
-* **Finishing a quest:** its stamp presses down in the journal.
+* **Finishing a quest:** its stamp presses down in the journal, with a scatter of diamonds. Saving a card gets the same scatter.
+* **Inviting a tap:** the middle card of an untouched hand gives a small wiggle, four times at most.
+* **Touching things:** worlds, characters and Polaroids hop or straighten up.
 
 If the device asks for less motion, none of these play.
 

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyPage } from "@/components/empty-page";
 import { Nav } from "@/components/nav";
 import { Stamp } from "@/components/stamp";
+import { StampedToast } from "@/components/stamped-toast";
 import { requireUser } from "@/lib/auth";
 import type { CardType } from "@/lib/types";
 
@@ -47,28 +49,30 @@ export default async function JournalPage({
           <p className="mt-6">That didn&apos;t work. Please try again.</p>
         )}
         {quests?.length === 0 && (
-          <div className="arrive mt-6 space-y-6">
-            <p>Your first stamp could take two minutes.</p>
-            <Link href="/today#two-minutes" className="button">
-              Got two minutes?
-            </Link>
-          </div>
+          <EmptyPage
+            art="/worlds/outdoors.png"
+            message="Your first stamp could take two minutes."
+            href="/today#two-minutes"
+            action="Got two minutes?"
+          />
         )}
-        <ol className="arrive mt-8 max-w-3xl divide-y-2 divide-dotted divide-forest/50">
+        <ol className="arrive mt-8 grid gap-6 lg:grid-cols-2">
           {quests?.map((quest, index) => (
             <li
               key={quest.id}
-              className="flex flex-col gap-5 py-8 first:pt-0 sm:flex-row sm:gap-8"
+              className="flex flex-col gap-5 rounded-3xl bg-white/60 p-5 ring-1 ring-forest/15 sm:flex-row sm:gap-7 sm:p-6"
             >
-              <Stamp
-                type={quest.type}
-                doneAt={quest.done_at}
-                isNew={index === 0 && stamped !== undefined}
-              />
-              <div className="min-w-0">
+              <div className={index % 2 ? "rotate-1" : "-rotate-2"}>
+                <Stamp
+                  type={quest.type}
+                  doneAt={quest.done_at}
+                  isNew={index === 0 && stamped !== undefined}
+                />
+              </div>
+              <div className="min-w-0 self-center">
                 <h2 className="text-2xl break-words">{quest.title}</h2>
                 {quest.memory && (
-                  <p className="mt-3 max-w-prose break-words whitespace-pre-line">
+                  <p className="mt-3 text-lg break-words whitespace-pre-line">
                     {quest.memory}
                   </p>
                 )}
@@ -76,6 +80,7 @@ export default async function JournalPage({
             </li>
           ))}
         </ol>
+        {stamped !== undefined && <StampedToast />}
       </main>
     </>
   );

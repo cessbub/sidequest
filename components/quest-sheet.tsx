@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode, Ref } from "react";
+import { ClockIcon, FlagIcon, PurseIcon } from "@/components/icons";
 import { formatMinutes } from "@/lib/deck";
 import { TYPE_DETAILS } from "@/lib/type-details";
 import type { Card, CardType } from "@/lib/types";
@@ -65,7 +66,7 @@ export function QuestSheet({
             <>
               <h2
                 id={`${id}-title`}
-                className="text-3xl break-words hyphens-auto sm:text-4xl"
+                className="long-words text-3xl sm:text-4xl"
               >
                 {card.title}
               </h2>
@@ -80,16 +81,23 @@ export function QuestSheet({
           className={`dotted-line flex max-w-prose flex-wrap content-start gap-x-10 gap-y-3 pt-4 ${showArt ? "" : "md:col-start-2 md:row-span-2 md:row-start-1 md:border-t-0 md:pt-0"}`}
         >
           <div>
-            <dt className="font-bold">Time</dt>
+            <dt className="flex items-center gap-1.5 font-bold">
+              <ClockIcon className="size-5" /> Time
+            </dt>
             <dd>{formatMinutes(card.minutes)}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="font-bold">Cost</dt>
+            <dt className="flex items-center gap-1.5 font-bold">
+              <PurseIcon className="size-5" /> Cost
+            </dt>
             <dd className="break-words">{card.cost}</dd>
           </div>
-          <div className="w-full">
-            <dt className="font-bold">First step</dt>
-            <dd className="break-words">{card.first_step}</dd>
+          {/* Stands out, because it's the one thing to do right now. */}
+          <div className="w-full rounded-2xl bg-(--panel) p-4">
+            <dt className="flex items-center gap-1.5 font-bold">
+              <FlagIcon className="size-5" /> First step
+            </dt>
+            <dd className="mt-0.5 break-words">{card.first_step}</dd>
           </div>
         </dl>
 

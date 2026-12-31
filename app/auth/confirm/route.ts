@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const isReset =
     params.get("for") === "reset" || params.get("type") === "recovery";
 
-  const success = isReset ? "/reset-password" : "/today";
+  const success = isReset ? "/reset-password" : "/hello";
   const supabase = await createClient();
 
   // Our own email templates send a token, which works in any browser.

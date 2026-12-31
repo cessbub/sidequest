@@ -5,14 +5,17 @@ import Link from "next/link";
 import {
   type ReactNode,
   startTransition,
-  useActionState,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { dealDeck } from "@/app/actions/quests";
 import { ActionMessage } from "@/components/action-message";
 import { CardFan } from "@/components/card-fan";
-import { tryAction } from "@/lib/try-action";
-import { TIME_CHOICES, type ActionResult } from "@/lib/types";
+import { CharactersLeft } from "@/components/characters-left";
+import { SubmitButton } from "@/components/submit-button";
+import { TIME_CHOICES } from "@/lib/types";
+import { useFormAction } from "@/lib/use-form-action";
 import { MIXED_SAMPLES, READY_ANSWERS, WORLDS } from "@/lib/worlds";
 
 // The children are the rest of the page. They disappear with the form when the
@@ -24,11 +27,8 @@ export function DealForm({
   lastDeckHref: string | null;
   children: ReactNode;
 }) {
-  const [result, formAction, isPending] = useActionState(
-    (previous: ActionResult, formData: FormData) =>
-      tryAction(() => dealDeck(previous, formData)),
-    null,
-  );
+  const form = useFormAction(dealDeck);
+  const { result, isPending } = form;
 
   const [answer, setAnswer] = useState("");
   const [worldId, setWorldId] = useState<string | null>(null);
@@ -36,6 +36,7 @@ export function DealForm({
 
   function chooseWorld(chosen: (typeof WORLDS)[number]) {
     setWorldId(chosen.id);
+    form.onEdit();
     // A world is enough to deal from, but it never replaces typed words.
     if (answer.trim() === "" || READY_ANSWERS.has(answer)) {
       setAnswer(chosen.answer);
@@ -43,6 +44,12 @@ export function DealForm({
   }
 
   const [time, setTime] = useState<number>(TIME_CHOICES[0].minutes);
+
+  const answerError = form.errorFor("answer");
+  const answerRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (answerError) answerRef.current?.focus();
+  }, [answerError]);
 
   if (result?.support) {
     return (
@@ -66,7 +73,7 @@ export function DealForm({
         onSubmit={(event) => {
           event.preventDefault();
           const formData = new FormData(event.currentTarget);
-          startTransition(() => formAction(formData));
+          startTransition(() => form.run(formData));
         }}
         noValidate
         className="min-w-0 space-y-6 sm:space-y-8"
@@ -76,15 +83,23 @@ export function DealForm({
             What do you want more of in your life?
           </h1>
           <textarea
+            ref={answerRef}
             name="answer"
+            aria-invalid={answerError ? true : undefined}
+            aria-describedby="answer-error"
             aria-labelledby="question"
             placeholder="I want to..."
             maxLength={200}
             rows={2}
             className="field resize-none text-lg placeholder:text-forest/70"
             value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
+            onChange={(event) => {
+              setAnswer(event.target.value);
+              form.onEdit();
+            }}
           />
+          <ActionMessage id="answer-error" result={answerError} />
+          <CharactersLeft text={answer} max={200} />
           <p id="worlds" className="mt-4 mb-2">
             Need an idea? Pick a world:
           </p>
@@ -124,7 +139,10 @@ export function DealForm({
                 <button
                   type="button"
                   aria-pressed={answer === sample.answer}
-                  onClick={() => setAnswer(sample.answer)}
+                  onClick={() => {
+                    setAnswer(sample.answer);
+                    form.onEdit();
+                  }}
                   className="choice whitespace-nowrap"
                 >
                   {sample.label}
@@ -153,16 +171,16 @@ export function DealForm({
           </div>
         </fieldset>
 
-        <ActionMessage result={result} />
+        <ActionMessage result={form.formError ?? form.errorFor("time")} />
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-          <button
-            type="submit"
-            disabled={isPending}
+          <SubmitButton
+            isPending={isPending}
+            pendingLabel="Shuffling..."
             className="button w-full text-lg sm:w-auto sm:px-10"
           >
-            {isPending ? "Shuffling..." : "Deal my cards"}
-          </button>
+            Deal my cards
+          </SubmitButton>
           {lastDeckHref && (
             <Link href={lastDeckHref} className="text-link">
               Back to your last cards

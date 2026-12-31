@@ -42,6 +42,8 @@ export type WrittenCards = Partial<Record<CardType, Card[]>>;
 // null means nothing has gone wrong.
 export type ActionResult = {
   message: string;
+  // The field the message is about, if it is about one.
+  field?: string;
   link?: { href: string; label: string };
   // True when the support message should replace the form.
   support?: boolean;

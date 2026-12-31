@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { resendConfirmation, signIn, signUp } from "@/app/actions/auth";
 import { ActionMessage } from "@/components/action-message";
 import { CheckEmail } from "@/components/check-email";
 import { EmailField } from "@/components/email-field";
 import { PasswordField } from "@/components/password-field";
-import { tryAction } from "@/lib/try-action";
-import type { ActionResult } from "@/lib/types";
+import { SubmitButton } from "@/components/submit-button";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function AuthForm({
   mode,
@@ -19,11 +19,9 @@ export function AuthForm({
 }) {
   const isSignUp = mode === "sign-up";
   const [isWaiting, setIsWaiting] = useState(false);
-  const [result, formAction, isPending] = useActionState(
-    async (previous: ActionResult, formData: FormData) => {
-      const next = await tryAction(() =>
-        (isSignUp ? signUp : signIn)(previous, formData),
-      );
+  const form = useFormAction(
+    async (previous, formData) => {
+      const next = await (isSignUp ? signUp : signIn)(previous, formData);
       setIsWaiting(Boolean(next?.checkEmail));
       return next?.checkEmail ? null : next;
     },
@@ -49,14 +47,25 @@ export function AuthForm({
 
   return (
     // noValidate: our own messages show instead of the browser's.
-    <form action={formAction} noValidate className="mt-8 space-y-5">
-      <EmailField value={email} onChange={setEmail} />
+    <form action={form.run} noValidate className="mt-8 space-y-5">
+      <EmailField
+        value={email}
+        onChange={(value) => {
+          setEmail(value);
+          form.onEdit();
+        }}
+        error={form.errorFor("email")}
+      />
       <div>
         <PasswordField
           label="Password"
           isNew={isSignUp}
           value={password}
-          onChange={setPassword}
+          onChange={(value) => {
+            setPassword(value);
+            form.onEdit();
+          }}
+          error={form.errorFor("password")}
         />
         {!isSignUp && (
           <Link href="/forgot-password" className="text-link">
@@ -65,17 +74,15 @@ export function AuthForm({
         )}
       </div>
 
-      <ActionMessage result={result} />
+      <ActionMessage result={form.formError} />
 
-      <button type="submit" disabled={isPending} className="button">
-        {isSignUp
-          ? isPending
-            ? "Signing up..."
-            : "Sign up"
-          : isPending
-            ? "Signing in..."
-            : "Sign in"}
-      </button>
+      <SubmitButton
+        isPending={form.isPending}
+        pendingLabel={isSignUp ? "Signing up..." : "Signing in..."}
+        className="button w-full sm:w-auto"
+      >
+        {isSignUp ? "Sign up" : "Sign in"}
+      </SubmitButton>
     </form>
   );
 }

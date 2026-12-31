@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { editQuest } from "@/app/actions/quests";
 import { ActionMessage } from "@/components/action-message";
-import { tryAction } from "@/lib/try-action";
+import { CharactersLeft } from "@/components/characters-left";
+import { SubmitButton } from "@/components/submit-button";
+import { TextField } from "@/components/text-field";
+import { useFormAction } from "@/lib/use-form-action";
 
 export function EditForm({
   questId,
@@ -18,57 +21,67 @@ export function EditForm({
 }) {
   const [newTitle, setNewTitle] = useState(title);
   const [newInstructions, setNewInstructions] = useState(instructions);
-  const [result, save, isPending] = useActionState(
-    async (_previous: unknown, formData: FormData) => {
-      const failure = await tryAction(() => editQuest(questId, formData));
-      if (!failure) onClose();
-      return failure;
-    },
-    null,
-  );
-  const fieldId = useId();
+  const form = useFormAction(async (_previous, formData) => {
+    const failure = await editQuest(questId, formData);
+    if (!failure) onClose();
+    return failure;
+  });
+  const id = useId();
+
+  const instructionsError = form.errorFor("instructions");
+  const instructionsRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (instructionsError) instructionsRef.current?.focus();
+  }, [instructionsError]);
 
   return (
-    <form action={save} noValidate className="max-w-prose space-y-4">
+    <form
+      action={form.run}
+      noValidate
+      className="arrive max-w-prose space-y-4 rounded-2xl bg-(--panel) p-4"
+    >
+      <TextField
+        label="Title"
+        name="title"
+        maxLength={60}
+        autoFocus
+        value={newTitle}
+        onChange={(value) => {
+          setNewTitle(value);
+          form.onEdit();
+        }}
+        error={form.errorFor("title")}
+      />
       <div>
-        <label htmlFor={`${fieldId}-title`} className="mb-1 block font-bold">
-          Title
-        </label>
-        <input
-          id={`${fieldId}-title`}
-          name="title"
-          maxLength={60}
-          autoFocus
-          className="field"
-          value={newTitle}
-          onChange={(event) => setNewTitle(event.target.value)}
-        />
-      </div>
-      <div>
-        <label
-          htmlFor={`${fieldId}-instructions`}
-          className="mb-1 block font-bold"
-        >
+        <label htmlFor={id} className="mb-1 block font-semibold">
           Instructions
         </label>
         <textarea
-          id={`${fieldId}-instructions`}
+          ref={instructionsRef}
+          id={id}
           name="instructions"
           maxLength={240}
           rows={4}
+          aria-invalid={instructionsError ? true : undefined}
+          aria-describedby={`${id}-error`}
           className="field"
           value={newInstructions}
-          onChange={(event) => setNewInstructions(event.target.value)}
+          onChange={(event) => {
+            setNewInstructions(event.target.value);
+            form.onEdit();
+          }}
         />
+        <ActionMessage id={`${id}-error`} result={instructionsError} />
+        <CharactersLeft text={newInstructions} max={240} />
       </div>
-      <ActionMessage result={result} />
+      <ActionMessage result={form.formError} />
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button type="submit" disabled={isPending} className="button">
+        <SubmitButton isPending={form.isPending} pendingLabel="Saving...">
           Save changes
-        </button>
+        </SubmitButton>
         <button
           type="button"
-          disabled={isPending}
+          disabled={form.isPending}
           onClick={onClose}
           className="text-link"
         >

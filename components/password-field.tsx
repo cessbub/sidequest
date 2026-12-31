@@ -1,6 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
+import { TextField } from "@/components/text-field";
+import type { ActionResult } from "@/lib/types";
 
 // A password box with a button that shows what was typed.
 export function PasswordField({
@@ -8,35 +10,27 @@ export function PasswordField({
   isNew,
   value,
   onChange,
+  error,
 }: {
   label: string;
   isNew: boolean;
   value: string;
   onChange: (value: string) => void;
+  error: ActionResult;
 }) {
   const [isShown, setIsShown] = useState(false);
-  const id = useId();
 
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block font-semibold">
-        {label}
-      </label>
-      <div className="relative">
-        <input
-          id={id}
-          name="password"
-          type={isShown ? "text" : "password"}
-          autoComplete={isNew ? "new-password" : "current-password"}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          required
-          aria-describedby={isNew ? `${id}-hint` : undefined}
-          className="field pr-20"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
+    <TextField
+      label={label}
+      name="password"
+      type={isShown ? "text" : "password"}
+      autoComplete={isNew ? "new-password" : "current-password"}
+      value={value}
+      onChange={onChange}
+      error={error}
+      hint={isNew ? "At least 8 characters" : undefined}
+      inside={(id) => (
         <button
           type="button"
           aria-label={isShown ? "Hide password" : "Show password"}
@@ -46,12 +40,7 @@ export function PasswordField({
         >
           {isShown ? "Hide" : "Show"}
         </button>
-      </div>
-      {isNew && (
-        <p id={`${id}-hint`} className="mt-1">
-          At least 8 characters
-        </p>
       )}
-    </div>
+    />
   );
 }
