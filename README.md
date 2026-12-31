@@ -8,8 +8,6 @@ Sidequest deals you five small adventures based on what you want more of in your
 * **Demo video:** sent with the submission
 * **Built with:** TypeScript, Next.js, Supabase, Gemini and Netlify
 
-This is my take-home for Casper Studios, built in the 2-hour limit.
-
 ## Why I made this
 
 I'm Cess. I build startups, and I also climb mountains, try to identify birds at the park and pick up new hobbies. I've become very good at being intentional about my career, but I also want to be intentional about actually living.
@@ -50,7 +48,7 @@ Short on time? "Got two minutes?" on the Today page is the quickest way to a sta
 
 Google's [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) is a way of having AI reviewers with no context check a design, so problems show up before the code does. A separate reviewer that hadn't seen the build checked the code too. It found eight problems: seven are fixed, and the eighth, about the support message, is in the list above.
 
-Claude drafted the text of the prepared cards, and I chose and approved every one. The architecture follows the principles of the [Google Cloud Well-Architected Framework](https://docs.cloud.google.com/architecture/framework).
+The architecture follows the principles of the [Google Cloud Well-Architected Framework](https://docs.cloud.google.com/architecture/framework).
 
 | Document | What it covers |
 |---|---|
