@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { finishTwoMinuteQuest } from "@/app/actions/quests";
 import { DealForm } from "@/components/deal-form";
@@ -27,18 +28,30 @@ export default async function TodayPage() {
       <Nav current="/today" />
       <main className="mx-auto max-w-6xl px-5 py-10">
         <DealForm>
-          {lastDeck && (
-            <Link href={`/deck/${lastDeck.id}`} className="text-link mt-6">
-              Back to your last cards
-            </Link>
-          )}
-
-          <section className="mt-12 max-w-xl border-t-2 border-forest/20 pt-8">
-            <h2 className="text-3xl">Got two minutes?</h2>
-            <h3 className="mt-5 text-xl">{TWO_MINUTE_QUEST.title}</h3>
+          <section className="rounded-3xl bg-pale-sage p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-3xl">Got two minutes?</h2>
+                <h3 className="mt-4 text-xl">{TWO_MINUTE_QUEST.title}</h3>
+              </div>
+              <Image
+                src="/seed.png"
+                alt=""
+                width={343}
+                height={480}
+                sizes="5rem"
+                className="h-auto w-16 flex-none"
+              />
+            </div>
             <p className="mt-2 mb-5">{TWO_MINUTE_QUEST.instructions}</p>
             <FinishForm action={finishTwoMinuteQuest} />
           </section>
+
+          {lastDeck && (
+            <Link href={`/deck/${lastDeck.id}`} className="text-link">
+              Back to your last cards
+            </Link>
+          )}
         </DealForm>
       </main>
     </>

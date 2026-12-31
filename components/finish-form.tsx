@@ -2,6 +2,7 @@
 
 import { type ReactNode, useActionState, useId, useState } from "react";
 import { ActionMessage } from "@/components/action-message";
+import { tryAction } from "@/lib/try-action";
 import type { ActionResult } from "@/lib/types";
 
 // "I did it", and the memory box it opens. Other buttons for the same quest
@@ -15,7 +16,11 @@ export function FinishForm({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [memory, setMemory] = useState("");
-  const [result, formAction, isPending] = useActionState(action, null);
+  const [result, formAction, isPending] = useActionState(
+    (previous: ActionResult, formData: FormData) =>
+      tryAction(() => action(previous, formData)),
+    null,
+  );
   const boxId = useId();
 
   return (

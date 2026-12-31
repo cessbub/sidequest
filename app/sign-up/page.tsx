@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
+import { AuthPage } from "@/components/auth-page";
 
 export const metadata: Metadata = { title: "Sign up | Sidequest" };
 
 export default function SignUpPage() {
   return (
-    <main className="mx-auto max-w-md px-5 py-6">
-      <Link href="/" className="inline-block">
-        <Image src="/wordmark.svg" alt="Sidequest" width={156} height={50} loading="eager" />
-      </Link>
-      <h1 className="mt-12 text-4xl">Sign up</h1>
+    <AuthPage title="Sign up">
       <AuthForm mode="sign-up" />
       <p className="mt-6">
         Already have an account?{" "}
@@ -19,6 +15,6 @@ export default function SignUpPage() {
           Sign in
         </Link>
       </p>
-    </main>
+    </AuthPage>
   );
 }

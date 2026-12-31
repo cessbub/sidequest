@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
+import { Deck } from "@/components/deck";
 import { Nav } from "@/components/nav";
-import { QuestCard } from "@/components/quest-card";
 import { requireUser } from "@/lib/auth";
 import {
   PERSON_DAILY_LIMIT,
@@ -19,7 +19,7 @@ import {
 
 export const metadata: Metadata = { title: "Your cards | Sidequest" };
 
-type Deck = {
+type DeckRow = {
   time_minutes: number;
   result: "gemini" | "prepared";
   reason: DeckReason | null;
@@ -70,46 +70,31 @@ export default async function DeckPage({ params }: PageProps<"/deck/[id]">) {
   return (
     <>
       <Nav />
-      <main className="mx-auto max-w-6xl px-5 py-6">
-        <h1 className="sr-only">Your cards</h1>
-        <ol className="grid items-start gap-5 lg:grid-cols-5">
-          {quests.map((quest, index) => (
-            <li key={quest.id} className="mx-auto w-full max-w-80">
-              {quest.state === "face_down" ? (
-                <QuestCard
-                  id={quest.id}
-                  state="face_down"
-                  position={index + 1}
-                  total={quests.length}
-                />
-              ) : (
-                <QuestCard
-                  id={quest.id}
-                  state={quest.state}
-                  type={quest.type}
-                  card={{
-                    title: quest.title,
-                    instructions: quest.instructions,
-                    minutes: quest.minutes,
-                    cost: quest.cost,
-                    first_step: quest.first_step,
-                  }}
-                  source={quest.source}
-                  canSwap={
-                    !quest.swapped &&
-                    fittingPreparedCards(
-                      quest.type,
-                      deck.time_minutes,
-                      quest.title,
-                    ).length > 0
-                  }
-                />
-              )}
-            </li>
-          ))}
-        </ol>
+      <main className="mx-auto max-w-6xl px-5 pb-10">
+        <h1 className="mb-6 text-center text-4xl lg:mb-8">
+          A quest deck made for you
+        </h1>
+        <Deck
+          cards={quests.map((quest) => {
+            if (quest.state === "face_down") {
+              return { id: quest.id, state: quest.state };
+            }
+            const { id, state, type, source, swapped, ...card } = quest;
+            return {
+              id,
+              state,
+              type,
+              source,
+              card,
+              canSwap:
+                !swapped &&
+                fittingPreparedCards(type, deck.time_minutes, card.title)
+                  .length > 0,
+            };
+          })}
+        />
 
-        <div className="mt-8 space-y-2">
+        <div className="mx-auto mt-8 max-w-3xl space-y-1 text-center">
           {hasGeminiCard && <p>Written for you by Gemini</p>}
           {deck.result === "prepared" && (
             <p>{PREPARED_LINES[deck.reason ?? "off"]}</p>
@@ -135,7 +120,7 @@ async function loadDeck(
       .eq("id", deckId)
       .eq("owner_id", userId)
       .neq("result", "none")
-      .maybeSingle<Deck>(),
+      .maybeSingle<DeckRow>(),
     supabase
       .from("quests")
       .select(

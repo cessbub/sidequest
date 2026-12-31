@@ -15,8 +15,12 @@ type FinishedQuest = {
   done_at: string;
 };
 
-export default async function JournalPage() {
+export default async function JournalPage({
+  searchParams,
+}: PageProps<"/journal">) {
   const { supabase, userId } = await requireUser();
+  // Set when someone has just finished a quest. Its stamp presses down.
+  const { stamped } = await searchParams;
 
   const { data: quests, error } = await supabase
     .from("quests")
@@ -43,13 +47,17 @@ export default async function JournalPage() {
             </Link>
           </p>
         )}
-        <ol className="mt-8 max-w-3xl divide-y-2 divide-forest/20">
-          {quests?.map((quest) => (
+        <ol className="mt-8 max-w-3xl divide-y-2 divide-dotted divide-forest/50">
+          {quests?.map((quest, index) => (
             <li
               key={quest.id}
               className="flex flex-col gap-5 py-8 first:pt-0 sm:flex-row sm:gap-8"
             >
-              <Stamp type={quest.type} doneAt={quest.done_at} />
+              <Stamp
+                type={quest.type}
+                doneAt={quest.done_at}
+                isNew={index === 0 && stamped !== undefined}
+              />
               <div className="min-w-0">
                 <h2 className="text-2xl break-words">{quest.title}</h2>
                 {quest.memory && (

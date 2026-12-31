@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Nav } from "@/components/nav";
 import { SomedayCard } from "@/components/someday-card";
 import { requireUser } from "@/lib/auth";
@@ -31,10 +32,13 @@ export default async function SomedayPage() {
         )}
         {quests?.length === 0 && (
           <p className="mt-6">
-            Nothing here yet. Save any card that makes you curious.
+            Nothing here yet. Save any card that makes you curious.{" "}
+            <Link href="/today" className="text-link">
+              Today
+            </Link>
           </p>
         )}
-        <ul className="mt-8 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 max-w-4xl space-y-6">
           {quests?.map(({ id, type, ...card }) => (
             <li key={id}>
               <SomedayCard id={id} type={type} card={card} />

@@ -3,11 +3,14 @@
 import { useActionState, useState } from "react";
 import { signIn, signUp } from "@/app/actions/auth";
 import { ActionMessage } from "@/components/action-message";
+import { tryAction } from "@/lib/try-action";
+import type { ActionResult } from "@/lib/types";
 
 export function AuthForm({ mode }: { mode: "sign-up" | "sign-in" }) {
   const isSignUp = mode === "sign-up";
   const [result, formAction, isPending] = useActionState(
-    isSignUp ? signUp : signIn,
+    (previous: ActionResult, formData: FormData) =>
+      tryAction(() => (isSignUp ? signUp : signIn)(previous, formData)),
     null,
   );
 

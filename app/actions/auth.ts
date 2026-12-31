@@ -2,10 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { SOMETHING_ELSE } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
-
-const SOMETHING_ELSE = "That didn't work. Please try again.";
 
 const CHECK_EMAIL = "Please check the email address and try again.";
 const SHORT_PASSWORD = "Please use at least 8 characters for your password.";

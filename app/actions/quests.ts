@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { brokenRule, fillDeck, limitReached, pickSwap } from "@/lib/deck";
 import { GEMINI_MODEL, writeDeck } from "@/lib/gemini";
+import { SOMETHING_ELSE } from "@/lib/messages";
 import { TWO_MINUTE_QUEST } from "@/lib/prepared-cards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { needsSupport } from "@/lib/support";
@@ -17,7 +18,7 @@ import {
   type DeckReason,
 } from "@/lib/types";
 
-const SOMETHING_ELSE = { message: "That didn't work. Please try again." };
+const FAILED = { message: SOMETHING_ELSE };
 const NOT_FOUND = {
   message: "We couldn't find that.",
   link: { href: "/today", label: "Today" },
@@ -30,13 +31,23 @@ const dealSchema = z.object({
   answer: z
     .string(TOO_SHORT)
     .transform((text) => text.replaceAll("\r\n", "\n").trim())
-    .pipe(z.string().min(3, TOO_SHORT).max(200, SOMETHING_ELSE.message)),
+    .pipe(z.string().min(3, TOO_SHORT).max(200, SOMETHING_ELSE)),
   time: z.coerce
     .number(NO_TIME)
     .refine((time) => TIME_CHOICES.some(({ minutes }) => minutes === time), NO_TIME),
 });
 
 const questIdSchema = z.uuid();
+
+const NEEDS_TEXT = "A quest needs a title and instructions.";
+
+const editSchema = z.object({
+  title: z.string(NEEDS_TEXT).trim().min(1, NEEDS_TEXT).max(60),
+  instructions: z
+    .string(NEEDS_TEXT)
+    .transform((text) => text.replaceAll("\r\n", "\n").trim())
+    .pipe(z.string().min(1, NEEDS_TEXT).max(240)),
+});
 
 const memorySchema = z
   .string()
@@ -70,7 +81,7 @@ export async function dealDeck(
     .single();
   if (deckError) {
     console.error("dealDeck could not create a deck:", deckError.code);
-    return SOMETHING_ELSE;
+    return FAILED;
   }
 
   let written: Partial<Record<CardType, Card>> = {};
@@ -80,7 +91,7 @@ export async function dealDeck(
     // This deck is already recorded, so two quick requests can't both slip
     // under a limit.
     const counts = await countDecksToday(admin, userId);
-    if (!counts) return SOMETHING_ELSE;
+    if (!counts) return FAILED;
 
     const limit = limitReached(counts.person, counts.app);
     if (limit) {
@@ -118,7 +129,7 @@ export async function dealDeck(
     );
   if (questsError) {
     console.error("dealDeck could not save its cards:", questsError.code);
-    return SOMETHING_ELSE;
+    return FAILED;
   }
 
   const hasGeminiCard = cards.some((card) => card.source === "gemini");
@@ -131,7 +142,7 @@ export async function dealDeck(
     .eq("id", deck.id);
   if (resultError) {
     console.error("dealDeck could not set the result:", resultError.code);
-    return SOMETHING_ELSE;
+    return FAILED;
   }
 
   redirect(`/deck/${deck.id}`);
@@ -205,7 +216,7 @@ export async function swapCard(questId: string): Promise<ActionResult> {
   if (!quest?.decks) return NOT_FOUND;
 
   const card = pickSwap(quest.type, quest.decks.time_minutes, quest.title);
-  if (!card) return SOMETHING_ELSE;
+  if (!card) return FAILED;
 
   const { data, error } = await supabase
     .from("quests")
@@ -242,6 +253,29 @@ export async function saveCard(questId: string): Promise<ActionResult> {
   return finishUpdate("saveCard", data, error);
 }
 
+export async function editQuest(
+  questId: string,
+  formData: FormData,
+): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  if (!questIdSchema.safeParse(questId).success) return NOT_FOUND;
+  const input = editSchema.safeParse(Object.fromEntries(formData));
+  if (!input.success) {
+    const isEmpty = input.error.issues.some(({ message }) => message === NEEDS_TEXT);
+    return isEmpty ? { message: NEEDS_TEXT } : FAILED;
+  }
+
+  const { data, error } = await supabase
+    .from("quests")
+    .update(input.data)
+    .eq("id", questId)
+    .eq("owner_id", userId)
+    .eq("state", "saved")
+    .select("id");
+
+  return finishUpdate("editQuest", data, error);
+}
+
 export async function letGo(questId: string): Promise<ActionResult> {
   const { supabase, userId } = await requireUser();
   if (!questIdSchema.safeParse(questId).success) return NOT_FOUND;
@@ -265,7 +299,7 @@ export async function finishQuest(
   const { supabase, userId } = await requireUser();
   if (!questIdSchema.safeParse(questId).success) return NOT_FOUND;
   const memory = readMemory(formData);
-  if (!memory.success) return SOMETHING_ELSE;
+  if (!memory.success) return FAILED;
 
   // Only a saved quest can be finished, so a double press can't erase a memory.
   const { data, error } = await supabase
@@ -282,11 +316,13 @@ export async function finishQuest(
 
   if (error) {
     console.error("finishQuest failed:", error.code);
-    return SOMETHING_ELSE;
+    return FAILED;
   }
   if (!data.length) return NOT_FOUND;
 
-  redirect("/journal");
+  // Without this, Back would show the quest as still unfinished.
+  refresh();
+  redirect("/journal?stamped=1");
 }
 
 export async function finishTwoMinuteQuest(
@@ -295,7 +331,7 @@ export async function finishTwoMinuteQuest(
 ): Promise<ActionResult> {
   const { userId } = await requireUser();
   const memory = readMemory(formData);
-  if (!memory.success) return SOMETHING_ELSE;
+  if (!memory.success) return FAILED;
 
   const { error } = await createAdminClient()
     .from("quests")
@@ -310,10 +346,10 @@ export async function finishTwoMinuteQuest(
 
   if (error) {
     console.error("finishTwoMinuteQuest failed:", error.code);
-    return SOMETHING_ELSE;
+    return FAILED;
   }
 
-  redirect("/journal");
+  redirect("/journal?stamped=1");
 }
 
 // "Skip and stamp it" leaves the memory out, even if something was typed.
@@ -332,7 +368,7 @@ function finishUpdate(
 ): ActionResult {
   if (error) {
     console.error(`${action} failed:`, error.code);
-    return SOMETHING_ELSE;
+    return FAILED;
   }
   if (!rows?.length) return NOT_FOUND;
 

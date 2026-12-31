@@ -7,6 +7,7 @@ import {
   pickSwap,
 } from "@/lib/deck";
 import { PREPARED_CARDS } from "@/lib/prepared-cards";
+import { SAMPLE_ANSWERS } from "@/lib/sample-answers";
 import { needsSupport } from "@/lib/support";
 import { CARD_TYPES, type Card } from "@/lib/types";
 
@@ -101,4 +102,12 @@ test("8. a deck with one unusable Gemini card keeps the other four", () => {
     "gemini",
     "gemini",
   ]);
+});
+
+test("9. every sample answer can be dealt", () => {
+  SAMPLE_ANSWERS.forEach(({ answer }) => {
+    expect(answer.length).toBeGreaterThanOrEqual(3);
+    expect(answer.length).toBeLessThanOrEqual(200);
+    expect(needsSupport(answer)).toBe(false);
+  });
 });

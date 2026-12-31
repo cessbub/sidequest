@@ -57,7 +57,7 @@ export default async function WelcomePage() {
           {ENTRIES.map(({ type, text, status }) => (
             <li
               key={type}
-              className={`flex items-center gap-5 rounded-xl border-4 p-4 odd:-rotate-1 even:rotate-1 ${TYPE_DETAILS[type].border}`}
+              className={`sheet flex items-center gap-5 p-4 pr-6 odd:-rotate-1 even:rotate-1 ${TYPE_DETAILS[type].sheet}`}
             >
               <Image
                 src={`/${type}.png`}
