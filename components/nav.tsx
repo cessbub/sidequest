@@ -2,7 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "@/app/actions/auth";
 
-const links = [{ href: "/today", label: "Today" }];
+const links = [
+  { href: "/today", label: "Today" },
+  { href: "/someday", label: "Someday list" },
+  { href: "/journal", label: "Journal" },
+];
 
 export function Nav({ current }: { current?: string }) {
   return (
@@ -10,7 +14,7 @@ export function Nav({ current }: { current?: string }) {
       <Link href="/today" className="inline-block">
         <Image src="/wordmark.svg" alt="Sidequest" width={156} height={50} loading="eager" />
       </Link>
-      <nav className="flex flex-wrap items-center gap-x-6">
+      <nav className="flex flex-wrap items-center gap-x-4 sm:gap-x-6">
         {links.map(({ href, label }) => (
           <Link
             key={href}
