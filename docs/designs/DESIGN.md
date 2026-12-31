@@ -39,6 +39,7 @@ This page introduces Cess and says why Sidequest exists.
 
 * Both pages ask for an email and a password. Sign-up also has one checkbox: "I'm 18 or older." The answer is checked and not stored.
 * Buttons: **Sign up** and **Sign in**. Links between them: "Already have an account? Sign in" and "New here? Sign up".
+* Under the sign-up form: "Your answers go to Google's Gemini to write your cards, and Sidequest doesn't keep them. Your memories don't go to Gemini. Cess runs Sidequest and can read them."
 
 ### Today (`/today`)
 
@@ -102,6 +103,8 @@ Swap disappears after one use, and when no prepared card fits.
 | Anything else | "That didn't work. Please try again." |
 
 Text boxes stop at their limit, so the person never sees a "too long" message.
+
+If Gemini is turned off for good, the line under the sign-up form becomes: "Your memories stay in Sidequest. Cess runs it and can read them."
 
 If the two-minute quest is left out, the empty journal says: "Finish a quest to earn your first stamp." It keeps the link to Today.
 
