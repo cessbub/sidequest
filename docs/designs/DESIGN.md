@@ -48,6 +48,7 @@ People see this once, right after they make an account.
 ### Sign up and sign in (`/sign-up`, `/sign-in`)
 
 * Both pages ask for an email and a password. Someone who is already signed in goes to Today.
+* Beside the form, or below it on a phone, the five characters sit around a campfire under a lilac sky with twinkling stars, and a line from Cess's letter: "Life is more than your main quest."
 * The password box has a **Show** button that turns into **Hide**. Under a new password: "At least 8 characters".
 * Buttons: **Sign up** and **Sign in**. Links between them: "Already have an account? Sign in" and "New here? Sign up". Sign in also has "Forgot your password?".
 * If Supabase's Confirm Email is on, the form is replaced by **Check your email**: "Open the link we sent to finish setting up your account. It went to [email]. If it isn't there in a few minutes, look in your spam folder." Buttons: **Send it again** and **Use a different email**. Signing in before opening the link shows the same thing.

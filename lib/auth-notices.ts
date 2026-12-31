@@ -8,8 +8,8 @@ export const AUTH_NOTICES = {
     "That link didn't work. It can be used once, in the browser you asked from. You can get a new one here.",
 } as const;
 
-export function authNotice(key: string | string[] | undefined) {
-  return typeof key === "string" && Object.hasOwn(AUTH_NOTICES, key)
+export function authNotice(key: string | null) {
+  return key !== null && Object.hasOwn(AUTH_NOTICES, key)
     ? AUTH_NOTICES[key as keyof typeof AUTH_NOTICES]
     : null;
 }

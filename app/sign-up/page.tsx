@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
 import { AuthPage } from "@/components/auth-page";
-import { isSignedIn } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Sign up | Sidequest" };
 
-export default async function SignUpPage() {
-  if (await isSignedIn()) redirect("/today");
-
+export default function SignUpPage() {
   return (
     <AuthPage title="Sign up">
       <AuthForm mode="sign-up" />

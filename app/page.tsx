@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { TryDeck } from "@/components/try-deck";
-import { isSignedIn } from "@/lib/auth";
 import { TYPE_DETAILS } from "@/lib/type-details";
 import type { CardType } from "@/lib/types";
 
@@ -18,9 +16,7 @@ const ENTRIES: { type: CardType; text: string; status: "Done" | "Someday" }[] =
     { type: "wildcard", text: "Learn golf", status: "Someday" },
   ];
 
-export default async function WelcomePage() {
-  if (await isSignedIn()) redirect("/today");
-
+export default function WelcomePage() {
   return (
     <main className="mx-auto max-w-6xl px-5 pt-5 pb-16">
       <div className="flex items-center justify-between">

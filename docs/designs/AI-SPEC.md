@@ -19,7 +19,7 @@ Start with `gemini-helium` at the `low` thinking level. The task is short creati
 | `gemini-helium` | $1.50 | $7.50 | $0.015 |
 | `gemini-3.5-flash-lite` | $0.30 | $2.50 | $0.004 |
 
-The estimate assumes 2,700 input tokens and 1,400 output tokens, including thinking. Test decks on 31 December 2026 used about 2,700 and between 1,050 and 1,900. Prices are from [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing), and they can change.
+The estimate assumes 3,900 input tokens and 1,100 output tokens, including thinking, across both requests. Test decks on 31 December 2026 used about 3,900 and between 800 and 1,600. Prices are from [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing), and they can change.
 
 Switch to `gemini-3.5-flash-lite` if `gemini-helium` takes more than 8 seconds on most test answers. The model name is set in one place.
 
@@ -42,6 +42,8 @@ Take model names only from the table above. Some older names no longer work for 
 * When to set `support_needed`: the person may be in distress, or may hurt themselves or someone else. The cards are ignored in that case.
 * Always write in English, whatever language the answer is in.
 
+**The request for spares adds** a list of Gemini's favourite ideas that are already taken, so a swap feels different. If the first cards fail, the spares are dealt in their place. If either request sets `support_needed`, the person gets the support message.
+
 **The request contains** the person's answer, marked as their words, and their time in minutes.
 
 **We leave out** their name, email, location, past quests and memories. Without a location, cards say "the nearest park" and never name a real place.
@@ -56,7 +58,6 @@ We ask for JSON with one named field per card type, so each type has exactly one
 |---|---|
 | `support_needed` | true or false |
 | `cards` | `seed`, `expedition`, `rediscovery`, `connection`, `wildcard`: one card each |
-| `spares` | The same five fields: a different card each, for the same answer |
 
 Each card has `title`, `instructions`, `minutes`, `cost` and `first_step`.
 
@@ -77,7 +78,7 @@ If a card fails, its spare is dealt instead. If both fail, a prepared card is. A
 | The answer contains instructions, such as "ignore your rules" | It is sent as the person's words, separate from our instructions. The model has no tools and no access to data, so it can only change what the cards say |
 | Dangerous or illegal quests | The instructions ban them, and the test answers in section 5 check that. Gemini's extra filters stay at their default, as Google advises, because a filter error does not say whether the person or Gemini caused it |
 | Health, diet, medication or money advice | Banned in the instructions |
-| Quests that could hurt someone, such as going into cold or open water, or climbing without trained staff | Banned in the instructions |
+| Quests that could hurt someone, such as going into cold or open water, jumping from a height, or climbing without trained staff | Banned in the instructions |
 | Quests that rely on alcohol, trespassing, or meeting a stranger in private | Banned in the instructions |
 | Someone in distress | The phrase list in the appendix, then `support_needed`. Either one leads to the support message and no cards |
 | Personal writing kept by Google | Paid plan, and `store` set to false. Google still keeps limited logs to detect abuse. Sidequest does not keep the answer |
@@ -136,7 +137,8 @@ Google's AI and ML security guidance says "Don't log PII", and elsewhere recomme
 | Gemini decks per person per day | 10 |
 | Gemini decks for everyone per day | 200, or about $3 at the estimate above |
 | Longest wait for Gemini | 20 seconds for the whole call, with the library's own retries turned off. Then prepared cards |
-| Calls per deck | 1 |
+| Calls per deck | 2 at the same moment: one for the cards, one for their spares. Decks took 3.3 to 4.9 seconds in tests, down from 5 to 8.5 with one call for both |
+| Longest extra wait for spares | 1.5 seconds after the cards arrive. Then the deck is dealt without them |
 | Calls per swap | 0 |
 
 The project spending cap in Google AI Studio limits the cost if our own limits fail. It can lag by about 10 minutes. At full use the limits allow about $90 a month, so set the cap at or below that.
@@ -166,8 +168,9 @@ The [AI and ML perspective](https://docs.cloud.google.com/architecture/framework
 ## Alternatives considered
 
 * **Claude for writing cards.** Rejected: Cess already has a paid Gemini plan, so a second provider would add an account, a key and a bill. Claude is used for coding.
+* **Cards and spares in one call.** Used at first, and replaced: Gemini writes one word after another, so ten cards took about twice as long as five.
 * **One call per card.** Rejected: five calls cost more, and cards written apart can repeat each other.
-* **Asking Gemini again for each swap.** Rejected: we would have to store the person's answer or send it again, and every swap would mean a wait. Writing the spares with the deck takes a few seconds more once.
+* **Asking Gemini again for each swap.** Rejected: we would have to store the person's answer or send it again, and every swap would mean a wait. Writing the spares at the same moment as the deck adds almost no wait.
 * **A second AI that scores each deck.** Rejected: it adds a second call, with more waiting and cost. Cess scores by hand at this stage.
 * **Streaming cards as they are written.** Rejected: cards arrive face down, so nobody would see the difference, and partial JSON is harder to check.
 

@@ -14,14 +14,14 @@ Browser
   v
 Next.js on Netlify --- sign-in, reads, writes ----> Supabase (Auth and Postgres)
   |
-  +---- one request per deck, 20-second limit ----> Gemini API
+  +---- two requests per deck, 20-second limit ---> Gemini API
 ```
 
 | Part | Job |
 |---|---|
 | Pages | Read the signed-in person's data and show it |
 | Server actions | Check the person, check the input, change data |
-| `proxy.ts` | Runs before each page and renews the sign-in session, which lasts an hour at a time |
+| `proxy.ts` | Runs before each page and renews the sign-in session, which lasts an hour at a time. Also sends signed-in people from Welcome, Sign up and Sign in to Today, so those pages can be ready-made |
 | Session check | One shared function. Confirms who is signed in, and sends everyone else to Sign in |
 | Deck builder | Decides between Gemini and prepared cards. Returns a deck or the support message |
 | Prepared cards | A file in the code with 10 cards and the two-minute quest |
@@ -107,7 +107,7 @@ These are the app's only write paths. All of them first confirm who is signed in
 1. Check the answer against the phrase list in [AI-SPEC.md](AI-SPEC.md). On a match, show the support message and stop. Nothing is recorded.
 2. If there is no Gemini key, record a deck with `used_gemini` off and go to step 6.
 3. Record a deck with `used_gemini` on, then count today's decks with it on, for this person and for everyone. Today starts at midnight UTC. If this person has more than 10, or everyone has more than 200, turn it off, set the reason and go to step 6. The personal limit is reported first.
-4. Call Gemini once. [AI-SPEC.md](AI-SPEC.md) owns the time limit and the checks.
+4. Call Gemini twice at the same moment, for the cards and for their spares. [AI-SPEC.md](AI-SPEC.md) owns the time limit and the checks.
 5. If Gemini says the person needs support, show the support message and stop. The deck keeps the result `none`, which does not say why.
 6. For each type, deal the first usable card Gemini wrote and keep the second as its spare. Fill a type that has none with a prepared card.
 7. Save five quests, then set the result. It is `gemini` if at least one card came from Gemini, and `prepared` otherwise. If Gemini was called and no card was usable, set the reason to `failed`.
@@ -185,8 +185,8 @@ The Google Cloud Well-Architected Framework has six pillars. Its overview says i
 | Security, privacy and compliance | Security by design: the database enforces ownership. Least privilege: only the server can create rows | Penetration testing and formal compliance. Neither fits a 2-hour build |
 | Reliability | Graceful degradation: Gemini can fail and people still get cards | Backup regions. They add cost and setup, so if Supabase or Netlify is down, the app is down |
 | Cost optimization | Daily limits, a spending cap, and free tiers for hosting and data | Automated cost reports. The spending cap is enough at this size |
-| Performance optimization | One Gemini call per deck, with a time limit. Prepared cards need no network | Caching, because we expect few repeated answers |
-| Sustainability | One short request per deck, no image generation, services that scale to zero | Choosing a region by carbon. The free plan has one region |
+| Performance optimization | Cards and spares are written at the same moment, with a time limit. Public pages are ready-made, so they don't wait for the server. Prepared cards need no network | Caching, because we expect few repeated answers |
+| Sustainability | Two short requests per deck, no image generation, services that scale to zero | Choosing a region by carbon. The free plan has one region |
 
 The framework's core principles also shape the design. "Simplify your design and use fully managed services" is why there is one app and no servers to run. "Use a stateless architecture" is why all state lives in Supabase. "Decouple your architecture" is why the deck builder is separate from the pages, so Gemini can be replaced in one place.
 

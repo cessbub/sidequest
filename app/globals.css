@@ -363,6 +363,34 @@
     }
   }
 
+  /* The camp beside the account forms. */
+  .camp-crew {
+    transform-origin: bottom;
+    animation: camp-in 900ms cubic-bezier(0.2, 1, 0.4, 1) backwards;
+  }
+
+  @keyframes camp-in {
+    from {
+      translate: 0 18%;
+    }
+  }
+
+  .twinkle {
+    position: absolute;
+    width: 0.8rem;
+    height: 1.25rem;
+    background: var(--color-paper);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: twinkle 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.25;
+      scale: 0.7;
+    }
+  }
+
   /* Cess's letter, and the pictures beside it. */
   .letter {
     position: relative;
