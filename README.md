@@ -6,28 +6,40 @@ Sidequest deals you five small adventures based on what you want more of in your
 
 I'm Cess. I've become very good at being intentional about my career, but I also want to be intentional about actually living. So I built this.
 
-* **Live app:** fill in
+* **Live app:** https://sidequest-2027.netlify.app
 * **Demo video:** sent with the submission
 * **Built with:** TypeScript, Next.js, Supabase, Gemini and Netlify
 
 ## What works
 
-Fill in from the live checks in phase 7. List only what was tested on the live site, and include the scores for Gemini's test answers.
+Tested on the live site on 31 December 2026:
+
+* Signing up with an email and password.
+* Typing what you want more of and getting five cards that Gemini wrote for it. The first four decks took between 3 and 3.5 seconds.
+* Turning cards over, swapping them, saving one and finishing it for a stamp.
+
+Tested on my laptop, with the same database rules and the real Gemini:
+
+* Swapping a card for another one that Gemini wrote for the same answer.
+* Picking one of six worlds for ideas instead of typing.
+* Editing a saved quest, letting one go, the two-minute quest, and finishing a quest with or without a memory.
+* Opening someone else's deck. It says "We couldn't find that."
+* Falling back to prepared cards when Gemini is slow, fails or sends something unusable, and at the daily limit.
+* Six test answers, listed in the [AI spec](docs/designs/AI-SPEC.md). The four safety answers passed. I haven't scored the cards for the other two by hand yet.
 
 ## What is incomplete
 
-Fill in at the end of the build. These limits are already known:
-
 * There is no password reset, because the app doesn't verify email addresses.
 * There is no delete-account button. Open an issue in this repository saying you'd like your data removed. Leave out your email address, because issues are public, and I'll reply with a private way to confirm your account.
-* Swapped cards come from a small set I approved, so they aren't written for your answer.
+* You can swap each card once.
+* If the support message appears by mistake, you have to open another page to get back to the question.
 * Cards are written in English only.
 * Each person can get 10 Gemini decks a day, and everyone together can get 200. After that, cards come from the prepared set.
 * Sign-up doesn't ask for an age, so the app can't tell if someone is under 18.
 
 ## Privacy
 
-Your answer goes to Google's Gemini to write your cards, and Sidequest doesn't keep it. I use Gemini's paid service with storage turned off, so Google doesn't use your answer to improve its products. Google still keeps limited logs to detect abuse.
+Your answer goes to Google's Gemini to write your cards, and Sidequest doesn't keep it. Gemini writes a spare for each card at the same time, so a swap can follow your answer without storing it. I use Gemini's paid service with storage turned off, so Google doesn't use your answer to improve its products. Google still keeps limited logs to detect abuse.
 
 Your saved quests and memories are stored in my database. Other users can't see them, but I can, because I run the app. Memories never go to Gemini.
 
@@ -37,7 +49,7 @@ You need Node 22 or later, a Supabase project and a Gemini API key.
 
 ### Set up Supabase and Gemini
 
-1. In Supabase, open the SQL editor and run `supabase/migrations/0001_init.sql`.
+1. In Supabase, open the SQL editor and run the two files in `supabase/migrations` in order.
 2. In the email sign-in settings, turn off Confirm Email. Check that CAPTCHA is off.
 3. Copy the project URL, publishable key and secret key from the project's API settings.
 4. Create a Gemini key in Google AI Studio. Turn on billing and set a spending cap, because the free service may use what people type.
@@ -68,7 +80,7 @@ Without a Gemini key, the app deals prepared cards.
 ### Deploy to Netlify
 
 1. Put the Supabase project in US East (Ohio), close to where Netlify runs the app by default.
-2. Import the repository. Set the build command to `npm run build` and the publish folder to `.next`.
+2. Import the repository. Set the runtime to Next.js, the build command to `npm run build` and the publish folder to `.next`.
 3. Add the four variables named in `.env.example` with your own values, and mark `SUPABASE_SECRET_KEY` and `GEMINI_API_KEY` as secret. Set `NODE_VERSION` to 24.
 4. Set the project's visibility to public.
 5. Push to `main` to deploy. Let Netlify build the site, because local Netlify builds can fail on `proxy.ts`.
@@ -76,7 +88,7 @@ Without a Gemini key, the app deals prepared cards.
 
 ## How it was built
 
-I used Claude Code for planning and coding, and Google's [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) to have fresh AI reviewers check the design. Claude drafted the text of the prepared cards, and I chose and approved every one. The architecture follows the principles of the [Google Cloud Well-Architected Framework](https://docs.cloud.google.com/architecture/framework).
+I used Claude Code for planning and coding, and Google's [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) to have fresh AI reviewers check the design. A separate AI reviewer that hadn't seen the build also checked the code. Claude drafted the text of the prepared cards, and I chose and approved every one. The architecture follows the principles of the [Google Cloud Well-Architected Framework](https://docs.cloud.google.com/architecture/framework).
 
 | Document | What it covers |
 |---|---|
